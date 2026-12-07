@@ -8,19 +8,11 @@ export function createExchangePlan(item: ParsedItem, data: PriceDataService, bas
   const prop = (label: string) => item.properties.find((p) => p.label === label)?.value;
   const stack = /^(\d+)/.exec(prop('Stack Size') ?? '')?.[1];
 
-  // Uncut gems: the exchange market has one entry per level ("Uncut Skill Gem (Level 5)").
-  const uncut = /^Uncut (Skill|Support|Spirit) Gem$/i.exec(item.name || item.base || '');
-  const uncutLvl = Number(/(\d+)/.exec(prop('Level') ?? '')?.[1]) || 0;
-  if (uncut && uncutLvl) {
-    const u = data.currency(`${uncut[0]} (Level ${uncutLvl})`);
-    if (u) return { ...base, mode: 'bulk', title: u.text, subtitle: stack ? `x${stack}` : '', bulk: { id: u.id, text: u.text, image: u.image, group: u.group, stack: Number(stack) || 1 } };
-  }
-
   const cur = (item.name && data.currency(item.name)) || (item.base && data.currency(item.base)) || undefined;
-  const stackable = !!stack || rarity === 'Currency' || /Currency|Fragments|Omens|Essences|Runes|Soul Cores|Uncut|Idols|Abyss|Delirium|Breach|Ritual|Expedition|Verisium|Vaal/i.test(item.itemClass);
-  // Lineage gems are sold on the exchange, not in the regular search.
-  const lineage = cur?.group === 'LineageSupportGems';
-  if (cur && (lineage || (stackable && rarity !== 'Gem' && !/Gems$/.test(item.itemClass)))) {
+  // PoE1 stackables sold on the bulk exchange (currency, fragments, scarabs, oils, essences, fossils, cards...).
+  const stackable = !!stack || rarity === 'Currency' || rarity === 'Divination Card' || /Stackable Currency|Map Fragments|Divination Cards|Incubators|Delve|Scarab|Omen|Tattoo|Runegraft|Memor|Embers|Astrolabe|Coffin|Allflame/i.test(item.itemClass);
+  // Maps, gems and uniques have their own search (tier, level, quality, rolls).
+  if (cur && stackable && rarity !== 'Gem' && rarity !== 'Unique' && !/Gems$|^Maps$/.test(item.itemClass)) {
     return { ...base, mode: 'bulk', title: cur.text, subtitle: stack ? `x${stack}` : '', bulk: { id: cur.id, text: cur.text, image: cur.image, group: cur.group, stack: Number(stack) || 1 } };
   }
   return null;

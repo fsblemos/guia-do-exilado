@@ -5,14 +5,13 @@ export function lineText(parts: ModPart[]): string {
   return parts.map((p) => p.text ?? p.shown ?? '').join('');
 }
 
+// PoE1 trade stat groups: pseudo, explicit, implicit, fractured, enchant, crafted, veiled, scourge, crucible...
 export function typesFor(mod: ItemMod): string[] {
   if (mod.origin === 'fractured') return ['fractured', 'explicit'];
   if (mod.origin === 'crafted') return ['crafted', 'explicit'];
-  if (mod.origin === 'desecrated' || mod.kind === 'desecrated') return ['desecrated', 'explicit'];
   if (mod.kind === 'implicit') return ['implicit', 'explicit'];
-  if (mod.kind === 'rune') return ['rune', 'implicit'];
   if (mod.kind === 'enchant') return ['enchant'];
-  return ['explicit', 'fractured', 'crafted', 'desecrated'];
+  return ['explicit', 'fractured', 'crafted', 'veiled', 'scourge', 'crucible'];
 }
 
 export function value(values: number[]): number | null {

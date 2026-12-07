@@ -994,6 +994,7 @@ export const EN: Record<string, string> = {
   'regex.saveFav': 'Also save as favorite (quick menu)',
   'regex.lib.customize': 'Customize',
   'regex.quick.drag': 'drag to reorder',
+  'price.links': 'Links',
   'price.sockets': '{g:socket:pl}',
   'price.reqLevel': 'Required level',
   'price.mirrored.any': '{g:mirrored}: any',

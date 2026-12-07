@@ -1,4 +1,5 @@
 'use strict';
+const { featureOn } = require('./app/features.cjs');
 // Anti-cheat: reads only Client.txt and the foreground window; no memory reads, injection or screen capture.
 // Keys and clipboard reads only come from ONE player action with PoE2 focused.
 const { app, protocol, globalShortcut } = require('electron');
@@ -106,8 +107,11 @@ function registerIpc() {
   // --- slot: gems ---
   gemsWindow.registerGemsIpc();
   // Omnikey on a gem or an uncut gem: only taken with the feature on and a PoB2 build added (else the item popup opens).
-  clipboardWatch.registerItemRoute('gem', gemsWindow.onGemCopied, gemsWindow.routeEnabled);
-  clipboardWatch.registerItemRoute('uncutGem', gemsWindow.onUncutCopied, gemsWindow.routeEnabled);
+  // PoE1 fork: the gems overlay is hidden, so it never takes a copied gem.
+  if (featureOn('gems')) {
+    clipboardWatch.registerItemRoute('gem', gemsWindow.onGemCopied, gemsWindow.routeEnabled);
+    clipboardWatch.registerItemRoute('uncutGem', gemsWindow.onUncutCopied, gemsWindow.routeEnabled);
+  }
 
   // --- slot: tree ---
   treeWindow.registerTreeIpc();

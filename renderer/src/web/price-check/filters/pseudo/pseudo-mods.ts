@@ -40,7 +40,7 @@ const ATTR: Record<string, { str: number; dex: number; int: number }> = {
 };
 
 // Checked by default: total elemental res, chaos res, total life and movement speed (unless only from the base implicit).
-// Each strength adds 2 life and each intelligence 2 mana (PoE2 rule); summed mods move under "Hidden".
+// PoE1 rule: every 2 strength adds 1 life and every 2 intelligence 1 mana (the trade site's totals count it too).
 export function pseudoFilters(stats: StatFilter[], range: number): StatFilter[] {
   const sum = { ele: 0, chaos: 0, life: 0, mana: 0, es: 0, esInc: 0, str: 0, dex: 0, int: 0, move: 0 };
   const src: Record<keyof typeof sum, StatFilter[]> = { ele: [], chaos: [], life: [], mana: [], es: [], esInc: [], str: [], dex: [], int: [], move: [] };
@@ -70,8 +70,8 @@ export function pseudoFilters(stats: StatFilter[], range: number): StatFilter[] 
     }
   }
   // Strength → life and intelligence → mana only if the item has the life/mana mod.
-  const lifeTotal = sum.life > 0 ? sum.life + sum.str * 2 : 0;
-  const manaTotal = sum.mana > 0 ? sum.mana + sum.int * 2 : 0;
+  const lifeTotal = sum.life > 0 ? sum.life + Math.floor(sum.str / 2) : 0;
+  const manaTotal = sum.mana > 0 ? sum.mana + Math.floor(sum.int / 2) : 0;
   const out: StatFilter[] = [];
   const push = (id: string, text: string, v: number, enabled: boolean, from: StatFilter[]) => {
     const r = withRange(v, range);

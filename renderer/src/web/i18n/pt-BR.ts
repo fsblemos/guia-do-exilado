@@ -993,6 +993,7 @@ export const PT_BR: Record<string, string> = {
   'regex.saveFav': 'Salvar também como favorito (menu rápido)',
   'regex.lib.customize': 'Personalizar',
   'regex.quick.drag': 'arraste para reordenar',
+  'price.links': 'Links',
   'price.sockets': '{g:socket:pl}',
   'price.reqLevel': 'Nível exigido',
   'price.mirrored.any': '{g:mirrored}: qualquer',

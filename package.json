@@ -18,6 +18,7 @@
     "test:tree": "node --no-warnings scripts/test-tree-geometry.mjs",
     "test:keys": "node --no-warnings scripts/test-one-press.mjs",
     "test:stash": "node --no-warnings scripts/test-stash-layout.mjs",
+    "test:price-poe1": "node --no-warnings scripts/test-price-poe1.mjs",
     "test:layouts": "node --no-warnings scripts/test-zone-layouts.mjs",
     "test:items": "node --no-warnings scripts/test-item-route.mjs",
     "test:anoints": "node --no-warnings scripts/test-anoints.mjs",

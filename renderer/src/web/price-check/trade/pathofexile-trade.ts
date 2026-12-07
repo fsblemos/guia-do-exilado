@@ -2,6 +2,20 @@ import type { Listing, NumFilter, PricePlan, StatFilter } from '../filters/inter
 
 const STATUS: Record<Listing, string> = { securable: 'securable', available: 'available', online: 'online', any: 'any' };
 
+// PoE1 splits item properties between armour_filters and weapon_filters.
+const PROP_GROUP: Record<string, string> = {
+  ar: 'armour_filters',
+  ev: 'armour_filters',
+  es: 'armour_filters',
+  ward: 'armour_filters',
+  block: 'armour_filters',
+  dps: 'weapon_filters',
+  pdps: 'weapon_filters',
+  edps: 'weapon_filters',
+  aps: 'weapon_filters',
+  crit: 'weapon_filters',
+};
+
 export function statIds(s: StatFilter): string[] {
   const ids = [s.tradeId, s.localId];
   if (s.anyOrigin && s.alt) ids.push(s.alt, s.altLocal);
@@ -22,9 +36,9 @@ export function buildSearchQuery(plan: PricePlan, listing: Listing, currencyOpti
     query['name'] = plan.unique.name;
     query['type'] = plan.unique.type;
   } else if (plan.gem) {
-    query['type'] = plan.gem;
+    query['type'] = plan.typeQuery ?? plan.gem;
   } else if (f.byBase && plan.baseType) {
-    query['type'] = plan.baseType;
+    query['type'] = plan.typeQuery ?? plan.baseType;
   } else if (plan.category) {
     set('type_filters', 'category', { option: plan.category });
   }
@@ -40,19 +54,20 @@ export function buildSearchQuery(plan: PricePlan, listing: Listing, currencyOpti
     const r = range(v);
     if (v.enabled && Object.keys(r).length) set(group, key, r);
   };
-  setRange('type_filters', 'ilvl', f.ilvl);
-  setRange('type_filters', 'quality', f.quality);
-  setRange('equipment_filters', 'rune_sockets', f.sockets);
+  // PoE1 layout: item level, quality and gem level live in misc_filters; sockets and links in socket_filters.
+  setRange('misc_filters', 'ilvl', f.ilvl);
+  setRange('misc_filters', 'quality', f.quality);
+  if (f.sockets.enabled && f.sockets.min) set('socket_filters', 'sockets', { min: f.sockets.min });
+  if (f.links?.enabled && f.links.min) set('socket_filters', 'links', { min: f.links.min });
   if (f.reqLevel.enabled && f.reqLevel.max) set('req_filters', 'lvl', { max: f.reqLevel.max });
   setRange('misc_filters', 'gem_level', f.gemLevel);
-  setRange('misc_filters', 'gem_sockets', f.gemSockets);
   setRange('map_filters', 'map_tier', f.tier);
   if (f.corrupted !== 'any') set('misc_filters', 'corrupted', { option: f.corrupted === 'yes' ? 'true' : 'false' });
   if (f.twiceCorrupted === 'yes' && f.corrupted === 'yes') set('misc_filters', 'twice_corrupted', { option: 'true' });
   if (f.mirrored !== 'any') set('misc_filters', 'mirrored', { option: f.mirrored === 'yes' ? 'true' : 'false' });
   if (f.noFractured) set('misc_filters', 'fractured_item', { option: 'false' });
-  if (f.sanctified === 'yes') set('misc_filters', 'sanctified', { option: 'true' });
-  else if (f.sanctified === 'no' && f.corrupted !== 'yes') set('misc_filters', 'sanctified', { option: 'false' });
+  else if (f.fracturedItem === 'yes') set('misc_filters', 'fractured_item', { option: 'true' });
+  if (f.synthesised === 'yes') set('misc_filters', 'synthesised_item', { option: 'true' });
   const cur = f.currency || currencyOption;
   if (cur) set('trade_filters', 'price', { option: cur });
   if (f.listed) set('trade_filters', 'indexed', { option: f.listed });
@@ -83,7 +98,7 @@ export function buildSearchQuery(plan: PricePlan, listing: Listing, currencyOpti
       const local = s.anyOrigin && s.alt ? s.altLocal : s.localId;
       list.push({ id: s.preferLocal && local ? local : base, value, disabled: false });
     }
-    else if (s.kind === 'prop') set('equipment_filters', s.propKey!, value);
+    else if (s.kind === 'prop') set(PROP_GROUP[s.propKey!] ?? 'armour_filters', s.propKey!, value);
     else set('map_filters', s.propKey!, value);
   }
   return { query, sort: { price: 'asc' } };

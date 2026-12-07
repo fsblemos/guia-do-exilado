@@ -2,13 +2,19 @@ import type { StatFilter } from './interfaces';
 import { bounds, lineText, typesFor, value, withRange } from './util';
 import { CLASS_TO_CATEGORY, canonicalClass } from './item-classes';
 import type { ParsedItem } from '../../../parser/item-parser';
-import { type PriceDataService, normalizeStat } from '../trade/price-data.service';
+import type { PriceDataService } from '../trade/price-data.service';
+import { normalizeStat } from '../trade/stat-text';
 
 export function createStatFilters(item: ParsedItem, data: PriceDataService, range: number, isWaystone: boolean): { stats: StatFilter[]; unmatched: string[] } {
   const isUnique = item.rarity === 'Unique';
   // No mod comes checked: only pseudo mods (resistances, life) and important properties.
   const stats: StatFilter[] = [];
   const unmatched: string[] = [];
+  // PoE1 influences: the trade site has a pseudo "Has <X> Influence"; on rares and bases they set the price.
+  for (const inf of item.influences ?? []) {
+    const hit = data.statId(`has ${inf.toLowerCase()} influence`, ['pseudo']);
+    if (hit) stats.push({ key: hit.id, kind: 'stat', tradeId: hit.id, tag: 'pseudo', text: `${inf} Item`, value: null, enabled: !isUnique, min: null, max: null });
+  }
   // Weapons and armour pieces carry the "(Local)" version of attack speed, accuracy and defences (quivers do not).
   const category = CLASS_TO_CATEGORY[canonicalClass(item.itemClass)] ?? '';
   const preferLocal = (category.startsWith('weapon.') || category.startsWith('armour.')) && category !== 'armour.quiver';

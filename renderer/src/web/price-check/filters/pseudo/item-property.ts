@@ -23,6 +23,7 @@ export function propertyFilters(item: ParsedItem, range: number): StatFilter[] {
   const aps = num(prop(/^Attacks per Second$/));
   if (aps) {
     const phys = avgRange(prop(/^Physical Damage$/) ?? '');
+    // PoE1 writes "Elemental Damage: 10-20 (augmented), 5-50 (augmented)": every range is summed.
     const ele = avgRange(prop(/^Elemental Damage$/) ?? '') || ['Fire', 'Cold', 'Lightning'].reduce((a, e) => a + avgRange(prop(new RegExp(`^${e} Damage$`)) ?? ''), 0);
     const pdps = phys * aps;
     const edps = ele * aps;
@@ -34,22 +35,18 @@ export function propertyFilters(item: ParsedItem, range: number): StatFilter[] {
       if (pdps > 0) out.push(mk('pdps', `Physical DPS: ${pdps.toFixed(1)}`, pdps, PDPS_CLASSES.has(item.itemClass) && pdps / dps >= 0.67));
     }
   }
-  const spirit = num(prop(/^Spirit$/));
-  if (spirit && spirit > 0) out.push(mk('spirit', `Spirit: ${spirit}`, spirit, true));
   // Block, runic ward, attacks per second, critical and reload come unchecked.
   const dec = (propKey: string, text: string, v: number): StatFilter => {
     const r = propRange(propKey, v, range);
     return { key: 'prop:' + propKey, kind: 'prop', tradeId: '', propKey, tag: 'property', text, value: v, orig: v, enabled: false, min: r.min, max: r.max };
   };
-  const block = num(prop(/^Block chance$/));
+  const block = num(prop(/^(Chance to Block|Block chance)$/));
   if (block && block > 0) out.push(mk('block', `Block: ${block}%`, block, false));
-  const ward = num(prop(/^Runic Ward$/));
-  if (ward && ward > 0) out.push(mk('ward', `Runic Ward: ${ward}`, ward, false));
+  const ward = num(prop(/^Ward$/));
+  if (ward && ward > 0) out.push(mk('ward', `Ward: ${ward}`, ward, false));
   if (aps) out.push(dec('aps', `Attacks per Second: ${aps}`, aps));
-  const crit = num(prop(/^Critical Hit Chance$/));
-  if (crit && crit > 0) out.push(dec('crit', `Critical Hit Chance: ${crit}%`, crit));
-  const reload = num(prop(/^Reload Time$/));
-  if (reload && reload > 0) out.push(dec('reload_time', `Reload Time: ${reload}`, reload));
+  const crit = num(prop(/^Critical Strike Chance$/));
+  if (crit && crit > 0) out.push(dec('crit', `Critical Strike Chance: ${crit}%`, crit));
   return out;
 }
 
