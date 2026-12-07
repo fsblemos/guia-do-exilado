@@ -1,15 +1,17 @@
 'use strict';
-/** Local PoB2 discovery and path validation; build import is in pob-import.cjs. */
+/** Local PoB1 (Path of Building Community) discovery and path validation; build import is in pob-import.cjs. */
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const POB_VERSION_RE = /^\d+\.\d+\.\d+(?:[A-Za-z0-9.+-]*)?$/;
 const NAME_LOOKS_LIKE_POB_RE = /path\s*of\s*building|pathofbuilding|\bpob\b|pob2|pob-?poe2/i;
-const POB2_REPO_MARKER = 'pathofbuildingcommunity/pathofbuilding-poe2/';
+// This fork targets PoE1: PoB1 (PathOfBuilding) is the accepted install, PoB2 is rejected.
 const POB1_REPO_MARKER = 'pathofbuildingcommunity/pathofbuilding/';
+const POB2_REPO_MARKER = 'pathofbuildingcommunity/pathofbuilding-poe2/';
+const POB1_EXE = 'Path of Building.exe';
 const POB2_EXE = 'Path of Building-PoE2.exe';
-const POB_DIR_NAMES = ['Path of Building Community (PoE2)', 'PathOfBuilding-PoE2'];
+const POB_DIR_NAMES = ['Path of Building Community', 'PathOfBuilding', 'Path of Building'];
 
 const SOURCE_PRIORITY = {
   explicit: 0,
@@ -109,11 +111,11 @@ function analyzeManifest(xmlText) {
   let provenance = 'none';
   for (const val of provenanceValues) {
     const lower = val.toLowerCase();
-    if (lower.includes(POB2_REPO_MARKER)) {
+    if (lower.includes(POB1_REPO_MARKER)) {
       provenance = 'official';
       break;
     }
-    if (lower.includes(POB1_REPO_MARKER)) {
+    if (lower.includes(POB2_REPO_MARKER)) {
       provenance = 'mismatch';
       break;
     }
@@ -130,8 +132,8 @@ function analyzeManifest(xmlText) {
       manifestVersion: version,
       reason:
         provenance === 'mismatch'
-          ? 'manifest identity does not match a validated PoB2 installation'
-          : 'manifest has no trusted PoB2 provenance field',
+          ? 'manifest identity does not match a validated PoB1 installation'
+          : 'manifest has no trusted PoB1 provenance field',
     };
   }
 
@@ -214,7 +216,7 @@ function resolvePobLayout(rawPath) {
 function validatePobPath(rawPath) {
   const clean = String(rawPath || '').trim();
   if (!clean) {
-    return { valid: false, code: 'POB_PATH_INVALID', message: 'No PoB2 path provided.', details: null };
+    return { valid: false, code: 'POB_PATH_INVALID', message: 'No Path of Building path provided.', details: null };
   }
 
   const resolved = resolvePobLayout(clean);
@@ -254,16 +256,16 @@ function validatePobPath(rawPath) {
     return {
       valid: false,
       code: 'POB_PATH_INVALID',
-      message: 'This folder belongs to Path of Building 1 or an unrecognized repository, not Path of Building (PoE2).',
+      message: 'This folder belongs to Path of Building (PoE2) or an unrecognized repository, not Path of Building Community (PoE1).',
       details: { pob_path: resolved.pobPath, layout: resolved.layout },
     };
   }
 
-  if (isFile(path.join(resolved.pobPath, 'Path of Building.exe')) && !isFile(path.join(resolved.pobPath, POB2_EXE))) {
+  if (isFile(path.join(resolved.pobPath, POB2_EXE)) && !isFile(path.join(resolved.pobPath, POB1_EXE))) {
     return {
       valid: false,
       code: 'POB_PATH_INVALID',
-      message: 'This folder contains Path of Building 1 instead of Path of Building (PoE2).',
+      message: 'This folder contains Path of Building (PoE2) instead of Path of Building Community (PoE1).',
       details: { pob_path: resolved.pobPath, layout: resolved.layout },
     };
   }
@@ -357,7 +359,7 @@ function appPathsLocations() {
   if (process.platform !== 'win32') return [];
   const found = [];
   for (const hive of ['HKCU', 'HKLM']) {
-    const key = `${hive}\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${POB2_EXE}`;
+    const key = `${hive}\\Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\${POB1_EXE}`;
     const out = runRegQuery([key]);
     if (!out) continue;
     for (const line of out.split(/\r?\n/)) {
@@ -575,7 +577,7 @@ function discoverPobInstallations(savedPath = '') {
   const deadline = Date.now() + DISCOVERY_TIME_BUDGET_MS;
   const proposals = [];
 
-  const explicit = String(env.POB2_PATH || '').trim();
+  const explicit = String(env.POB_PATH || env.POB1_PATH || '').trim();
   if (explicit) proposals.push([explicit, 'explicit']);
   const saved = String(savedPath || '').trim();
   if (saved) proposals.push([saved, 'saved']);

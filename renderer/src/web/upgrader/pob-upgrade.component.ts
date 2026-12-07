@@ -145,7 +145,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
 
   protected readonly jewelTypeOptions = computed<SelectOption[]>(() => [
     { value: 'Base', label: this.i18n.t('pob.up.jewel.base') },
-    { value: 'Radius', label: this.i18n.t('pob.up.jewel.radius') },
+    { value: 'Abyss', label: this.i18n.t('pob.up.jewel.abyss') },
   ]);
 
   protected readonly statOptions = computed<SelectOption[]>(() => {
@@ -474,7 +474,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
     if (this.advancedOpen()) void this.loadSlotMods();
   }
 
-  protected setJewelType(val: 'Base' | 'Radius'): void {
+  protected setJewelType(val: 'Base' | 'Abyss'): void {
     this.jewelType.set(val);
     this.store.lastModsKey = '';
     void this.loadSlotMods();

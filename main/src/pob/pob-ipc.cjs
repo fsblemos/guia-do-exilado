@@ -225,7 +225,7 @@ function registerPobIpc() {
   ipcMain.handle('pob:validate', (_e, pobPath) => shared.pobWorker.validate(String(pobPath || '')));
   ipcMain.handle('pob:pick-folder', async () => {
     const res = await dialog.showOpenDialog(shared.mainWin, {
-      title: tr('Selecione a pasta do Path of Building (PoE2)', 'Select the Path of Building (PoE2) folder'),
+      title: tr('Selecione a pasta do Path of Building Community (PoE1)', 'Select the Path of Building Community (PoE1) folder'),
       properties: ['openDirectory'],
     });
     return res.canceled ? null : res.filePaths[0];

@@ -1038,10 +1038,23 @@ local function stat_set_signature(set)
 	return table.concat(ids, ";")
 end
 
+-- PoB1 has no statSets: the granted effect itself carries stats/baseFlags/levels, so it is the sole set.
+local function stat_sets_of(granted)
+	if type(granted) ~= "table" then return {} end
+	return granted.statSets or { granted }
+end
+
+-- PoB1 has no CrossbowAmmoSkill; nil keys would index skillTypes[nil].
+-- Resolved lazily: SkillType is a PoB global that may not exist when this file loads.
+local function crossbow_types()
+	local st = rawget(_G, "SkillType")
+	return st and st.CrossbowAmmoSkill, st and st.CrossbowSkill
+end
+
 local function stat_set_catalog(granted)
 	local cached = STAT_SET_IDENTITY_CACHE[granted]
 	if cached then return cached end
-	local sets = granted.statSets or {}
+	local sets = stat_sets_of(granted)
 	local signatures, counts, catalog = {}, {}, {}
 	for index, set in ipairs(sets) do
 		local signature = stat_set_signature(set)
@@ -1067,7 +1080,7 @@ end
 
 local function selected_stat_set(granted, src)
 	if not granted then return 1, nil, "", false, 0 end
-	local count = #(granted.statSets or {})
+	local count = #stat_sets_of(granted)
 	local chosen = src and src.statSet and (src.statSet[granted.id] or src.statSet.index) or 1
 	local entry = stat_set_catalog(granted)[chosen]
 	if not entry then return chosen, nil, "", false, count end
@@ -1152,7 +1165,7 @@ local EFFECT_REDIRECTS = setmetatable({}, { __mode = "k" })
 -- An ammo "Load" effect only carries parameters for the fired effect; its number is never a damage measure.
 local function is_ammo_load_effect(granted, stat_data)
 	return granted ~= nil and type(granted.skillTypes) == "table"
-		and granted.skillTypes[SkillType.CrossbowAmmoSkill] == true
+		and crossbow_types() ~= nil and granted.skillTypes[(crossbow_types())] == true
 		and stat_set_has_stat(stat_data, "base_deal_no_damage")
 end
 
@@ -1194,7 +1207,8 @@ local function group_identity(index, group, override_env, override_skill, overri
 	end
 	local stat_index, stat_data, stat_key, stat_resolved, stat_count = selected_stat_set(granted, src)
 	local part_index, part_name, part_key, part_resolved, part_count = selected_part(granted, src)
-	local flags = effect and effect.statSet and effect.statSet.skillFlags
+	-- PoB2: activeEffect.statSet.skillFlags; PoB1: activeSkill.skillFlags.
+	local flags = (effect and effect.statSet and effect.statSet.skillFlags) or (skill and skill.skillFlags)
 	local env = override_env
 	if env == nil and override_skill == nil and index == build.mainSocketGroup then
 		env = build.calcsTab.mainEnv
@@ -1398,7 +1412,8 @@ group_totem_limit = function()
 			local player = type(entry) == "table" and type(entry.Env) == "table" and entry.Env.player or nil
 			local skill = type(player) == "table" and player.mainSkill or nil
 			local effect = type(skill) == "table" and skill.activeEffect or nil
-			local flags = type(effect) == "table" and type(effect.statSet) == "table" and effect.statSet.skillFlags or nil
+			local flags = type(effect) == "table" and type(effect.statSet) == "table" and effect.statSet.skillFlags
+				or (type(skill) == "table" and skill.skillFlags) or nil
 			local limit = type(player) == "table" and type(player.output) == "table" and player.output.ActiveTotemLimit or nil
 			if type(flags) == "table" and flags.totem and type(limit) == "number" then
 				best = math.max(best or 0, limit)
@@ -1684,7 +1699,7 @@ function M.pair_ammo_effects(entries, selector)
 	for other_selector, other in ipairs(entries) do
 		local types = other.granted and other.granted.skillTypes
 		if other_selector ~= selector and other.instance == current.instance and type(types) == "table"
-			and types[SkillType.CrossbowSkill] and not types[SkillType.CrossbowAmmoSkill] then
+			and select(2, crossbow_types()) and types[select(2, crossbow_types())] and not types[(crossbow_types())] then
 			count = count + 1
 			target = other_selector
 		end
@@ -1754,7 +1769,7 @@ local function describe_effect(granted)
 		return keys
 	end
 	local sets = {}
-	for set_index, set in ipairs(granted.statSets or {}) do
+	for set_index, set in ipairs(stat_sets_of(granted)) do
 		local flags = {}
 		for key, on in pairs(set.baseFlags or {}) do
 			if on then flags[#flags + 1] = tostring(key) end
@@ -1791,12 +1806,13 @@ local function describe_gem_effects()
 		local list = gem.grantedEffectList or { gem.grantedEffect }
 		local has_ammo = false
 		for _, granted in ipairs(list) do
-			if granted.skillTypes and granted.skillTypes[SkillType.CrossbowAmmoSkill] then has_ammo = true end
+			local ammo_type = crossbow_types()
+			if ammo_type and granted.skillTypes and granted.skillTypes[ammo_type] then has_ammo = true end
 		end
 		if gem.grantedEffect and not gem.grantedEffect.support and (#list >= 2 or has_ammo) then
 			local entries, effects = {}, {}
 			for effect_index, granted in ipairs(list) do
-				entries[effect_index] = { granted = granted, instance = gem, stat_data = (granted.statSets or {})[1] }
+				entries[effect_index] = { granted = granted, instance = gem, stat_data = stat_sets_of(granted)[1] }
 			end
 			for effect_index, granted in ipairs(list) do
 				local row = describe_effect(granted)
