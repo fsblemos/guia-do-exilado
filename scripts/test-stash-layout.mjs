@@ -24,36 +24,33 @@ const slot = (tab, h, name, opts) => {
   return s ? [s.x, s.y, s.size] : null;
 };
 
-// currency1: box h//20, gap Round(h/160). 1440p: box 72, gap 9.
-same(slot('currency1', 1440, 'orb of transmutation'), [49, 204, 72], '1440p transmutação');
-same(slot('currency1', 1440, 'greater orb of transmutation'), [130, 204, 72], '1440p segue a linha (49 + 72 + 9)');
-same(slot('currency1', 1440, 'perfect orb of transmutation'), [211, 204, 72], '1440p terceiro da linha');
-same(slot('currency1', 1440, 'orb of alchemy'), [319, 204, 72], '1440p x novo, y da linha');
-// 1080p: box 54, gap Round(6.75) = 7; x = Floor(49/1440 * 1080) = 36, y = Floor(153).
-same(slot('currency1', 1080, 'orb of transmutation'), [36, 153, 54], '1080p transmutação');
-same(slot('currency1', 1080, 'greater orb of transmutation'), [97, 153, 54], '1080p segue a linha (36 + 54 + 7)');
-same(slot('currency1', 1080, 'orb of alchemy'), [239, 153, 54], '1080p alquimia (Floor 239,25)');
-same(slot('currency1', 1080, 'orb of augmentation'), [36, 220, 54], '1080p segunda linha (Floor 220,5)');
-// 2160p: box 108, gap Round(13.5) = 14.
-same(slot('currency1', 2160, 'orb of transmutation'), [73, 306, 108], '2160p transmutação (Floor 73,5)');
-same(slot('currency1', 2160, 'greater orb of transmutation'), [195, 306, 108], '2160p segue a linha (73 + 108 + 14)');
+// PoE1 (Exile-UI's PoE1 branch). currency1: box h//24, gap Round(h/90). 1440p: box 60, gap 16.
+same(slot('currency1', 1440, 'scroll fragment'), [83, 248, 60], '1440p fragmento de pergaminho (84/1440 com 10 casas x 1440 = 83,99…)');
+same(slot('currency1', 1440, 'scroll of wisdom'), [159, 248, 60], '1440p segue a linha (83 + 60 + 16)');
+same(slot('currency1', 1440, 'portal scroll'), [235, 248, 60], '1440p terceiro da linha');
+// 1080p: box 45, gap Round(12) = 12; y = Floor(186).
+same(slot('currency1', 1080, 'scroll fragment'), [62, 186, 45], '1080p fragmento de pergaminho (62,99…)');
+same(slot('currency1', 1080, 'scroll of wisdom'), [119, 186, 45], '1080p segue a linha (62 + 45 + 12)');
 // Folder: +47 reference pixels on y, x unchanged.
-same(slot('currency1', 1080, 'orb of transmutation', { inFolder: true }), [36, 188, 54], '1080p aba em pasta (Floor 188,25)');
-same(slot('currency1', 1440, 'orb of alchemy', { inFolder: true }), [319, 251, 72], '1440p pasta também no y que continua');
-// x: 64/1440 formatted to 10 decimals times 1080 = 47.9999... → 47.
-same(slot('essences', 1080, 'lesser essence of the body'), [47, 147, 45], '1080p essência menor (Floor 47,99 e 147,75)');
-same(slot('essences', 1080, 'essence of the body'), [101, 147, 45], '1080p essência segue a linha (47 + 45 + 9)');
-same(slot('currency1', 1080, 'greater orb of transmutation', { offsetX: 3, offsetY: -2 }), [100, 151, 54], 'ajuste fino');
-const btn = sl.layoutTab(data.tabs.runes1, 1080).buttons;
-same(btn.map((b) => [b.tab, b.x, b.y, b.size]), [['runes1', 182, 132, 54], ['runes2', 244, 132, 54], ['soulcores', 306, 132, 54], ['idols', 368, 132, 54]], '1080p botões das sub-abas de runas');
+same(slot('currency1', 1080, 'scroll fragment', { inFolder: true }), [62, 221, 45], '1080p aba em pasta (Floor 221,25)');
+// Essences: fixed 4 px gap at any size.
+same(slot('essences', 1080, 'deafening essence of greed'), [45, 157, 45], '1080p essência (Floor 45 e 157,5)');
+same(slot('essences', 1080, 'shrieking essence of greed'), [94, 157, 45], '1080p essência segue a linha (45 + 45 + 4)');
+same(slot('essences', 2160, 'shrieking essence of greed'), [184, 315, 90], '2160p o espaço continua 4 px (90 + 90 + 4)');
+same(slot('currency1', 1080, 'scroll of wisdom', { offsetX: 3, offsetY: -2 }), [122, 184, 45], 'ajuste fino');
+// Sub-tab buttons: h/36 tall, 4.5x wide on currency tabs; 19h/720 tall, 4x wide on the others.
+const btn = sl.layoutTab(data.tabs.currency1, 1080).buttons;
+same(btn.map((b) => [b.tab, b.x, b.y, b.w, b.h]), [['currency1', 94, 139, 135, 30], ['currency2', 263, 139, 135, 30], ['currency3', 435, 139, 135, 30]], '1080p botões das sub-abas de moedas');
+const fbtn = sl.layoutTab(data.tabs.fragments, 1080).buttons;
+same(fbtn.map((b) => [b.tab, b.w, b.h]), [['fragments', 116, 29], ['threads', 116, 29]], '1080p botões de fragmentos (Round(28,5) = 29, 4x de largura)');
 
 const tabs = sl.tabIds(data);
-same(tabs.length, 12, 'abas do Exile-UI');
+same(tabs.length, 10, 'abas do Exile-UI (PoE1)');
 for (const id of tabs) {
   const t = data.tabs[id];
   ok(t.slots.length > 0, `${id}: sem slots`);
   ok(t.slots[0].x && t.slots[0].y, `${id}: primeiro slot sem x/y`);
-  ok(t.slots.every((s) => /^[a-z0-9-]+$/.test(s.ninjaId)), `${id}: id do poe.ninja estranho`);
+  ok(t.slots.every((s) => s.ninjaId === '' || /^[a-z0-9-]+$/.test(s.ninjaId)), `${id}: id do poe.ninja estranho`);
   ok(t.types.length > 0, `${id}: sem tipo do poe.ninja`);
   for (const h of [1080, 1440, 2160]) {
     const placed = sl.layoutTab(t, h).slots;
@@ -72,10 +69,11 @@ const findExileUi = () => {
     if (path.dirname(dir) === dir) return '';
   }
 };
-const rawFile = path.join(findExileUi(), 'data', 'global', '[stash-ninja] tabs 2.json');
+const rawFile = path.join(findExileUi(), 'data', 'global', '[stash-ninja] tabs.json');
 if (fs.existsSync(rawFile)) {
   const raw = JSON.parse(fs.readFileSync(rawFile, 'utf8'));
-  const TABS = { abyss: [20, (h) => Math.round(h / 90)], breach: [20, (h) => Math.round(h / 80)], currency1: [20, (h) => Math.round(h / 160)], delirium: [20, (h) => Math.round(h * (7 / 480))], essences: [24, (h) => Math.round(h / 120)], fragments: [20, (h) => Math.round(h / 80)], idols: [20, (h) => Math.round(h / 80)], ritual: [20, (h) => Math.round(h / 160)], runes1: [20, (h) => Math.round(h / 180)], runes2: [20, (h) => Math.round(h / 80)], expedition: [20, (h) => Math.round(h / 80)], soulcores: [20, (h) => Math.round(h / 80)] };
+  const r = (a, b) => (h) => Math.round((h * a) / b);
+  const TABS = { delve: [20, r(1, 80)], essences: [24, () => 4], fragments: [24, r(1, 72)], threads: [20, r(1, 72)], currency1: [24, r(1, 90)], currency2: [24, r(1, 90)], currency3: [24, r(1, 90)], blight: [24, r(1, 60)], delirium: [20, r(1, 72)], ultimatum: [20, r(1, 90)] };
   let compared = 0;
   for (const h of [720, 1080, 1200, 1440, 1600, 2160]) {
     for (const folder of [false, true]) {
@@ -86,12 +84,17 @@ if (fs.existsSync(rawFile)) {
         const expect = new Map();
         let xC = 0;
         let yC = 0;
+        // Same walk as Exile-UI's Init_stash: "prime" steps by h/12; names are matched by position (Exile-UI keeps short names).
+        const order = [];
         for (const a of list) {
-          xC = a[0] ? Math.floor(Number((a[0] / 1440).toFixed(10)) * h) : xC + dBox + gap;
-          yC = a[1] ? Math.floor(((a[1] + (folder ? 47 : 0)) / 1440) * h) : yC;
-          if (!String(a[2]).startsWith('tab_')) expect.set(a[2], [xC, yC]);
+          const prime = /prime/i.test(String(a[2]));
+          xC = Number(a[0]) ? Math.floor(Number((Number(a[0]) / 1440).toFixed(10)) * h) : xC + (prime ? h / 12 : dBox) + gap;
+          yC = Number(a[1]) ? Math.floor(((Number(a[1]) + (folder ? 47 : 0)) / 1440) * h) : yC;
+          if (!String(a[2]).startsWith('tab_')) order.push([xC, yC]);
         }
-        const got = new Map(sl.layoutTab(data.tabs[tab], h, { inFolder: folder }).slots.map((s) => [s.name, [s.x, s.y]]));
+        const placedSlots = sl.layoutTab(data.tabs[tab], h, { inFolder: folder }).slots;
+        data.tabs[tab].slots.forEach((def, i) => expect.set(def.name, order[i]));
+        const got = new Map(placedSlots.map((s) => [s.name, [s.x, s.y]]));
         same(got.size, expect.size, `${tab} ${h}p: número de slots`);
         for (const [name, xy] of expect) {
           compared++;

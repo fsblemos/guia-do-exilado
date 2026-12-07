@@ -39,7 +39,7 @@ const DEFAULT_CONFIG: AppConfig = {
   // --- slot: runes ---
   runes: { enabled: true, pos: null, pinned: false },
 
-  price: { enabled: true, league: '', statRange: 10, exact: true, listing: 'securable', coreCurrency: 'exalted', showSeller: false, accountName: '', defaultAll: false },
+  price: { enabled: true, league: '', statRange: 10, exact: true, listing: 'securable', coreCurrency: 'chaos', showSeller: false, accountName: '', defaultAll: false },
   pob: { enabled: false, pobPath: '', activeProfileId: '', profiles: [], overlayPosition: 'cursor' },
   macros: {
     items: [

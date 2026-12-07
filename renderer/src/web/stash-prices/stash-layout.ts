@@ -8,19 +8,26 @@ interface StashSlotDef {
   h: number;
   name: string;
   ninjaId: string;
+  // PoE1 "prime" resonators take a wider cell (client height / 12) and move the row by that much.
+  wide?: boolean;
 }
 
 interface StashButtonDef {
   x: number | null;
   y: number | null;
   tab: string;
+  // PoE1 sub-tab buttons are wide bars: height = round(client height * hr[0] / hr[1]), width = height * wr.
+  hr?: [number, number];
+  wr?: number;
 }
 
 export interface StashTabDef {
   // floor(client height / box)
   box: number;
-  // round(client height * gap[0] / gap[1])
-  gap: [number, number];
+  // round(client height * gap[0] / gap[1]); a plain number = that many pixels at any size (PoE1 essences).
+  gap: [number, number] | number;
+  // Sub-tab buttons are round(client height / buttonBox) wide (PoE2: 20, PoE1: 36).
+  buttonBox?: number;
   types: string[];
   buttons: StashButtonDef[];
   slots: StashSlotDef[];
@@ -47,7 +54,10 @@ export interface PlacedButton {
   tab: string;
   x: number;
   y: number;
+  // Height (square buttons: also the width).
   size: number;
+  w: number;
+  h: number;
 }
 
 export interface LayoutOptions {
@@ -68,6 +78,7 @@ function boxSize(clientH: number, tab: Pick<StashTabDef, 'box'>): number {
 
 // AHK `Round(h * a / b)`
 function gapSize(clientH: number, tab: Pick<StashTabDef, 'gap'>): number {
+  if (typeof tab.gap === 'number') return tab.gap;
   const [a, b] = tab.gap;
   return Math.round((clientH * a) / b);
 }
@@ -101,19 +112,23 @@ export function layoutTab(tab: StashTabDef, clientH: number, opts: LayoutOptions
   const folder = opts.inFolder ? FOLDER : 0;
   const ox = Math.round(opts.offsetX ?? 0);
   const oy = Math.round(opts.offsetY ?? 0);
-  const buttonSize = Math.round(h / 20);
+  const buttonSize = Math.round(h / (tab.buttonBox || 20));
+  const wideBox = h / 12;
   // Buttons and items are walked in one list: the cursor is shared.
   let cur: Cursor = { x: 0, y: 0 };
   const buttons: PlacedButton[] = [];
   for (const b of tab.buttons ?? []) {
     cur = step(b, cur, h, box + gap, folder);
-    buttons.push({ tab: b.tab, x: cur.x + ox, y: cur.y + oy, size: buttonSize });
+    const bh = b.hr ? Math.round((h * b.hr[0]) / b.hr[1]) : buttonSize;
+    const bw = b.wr ? bh * b.wr : bh;
+    buttons.push({ tab: b.tab, x: cur.x + ox, y: cur.y + oy, size: bh, w: bw, h: bh });
   }
   const byName = new Map<string, PlacedSlot>();
   for (const s of tab.slots ?? []) {
-    cur = step(s, cur, h, box + gap, folder);
+    // Same as the reference: a wide cell is reached with its own width as the step.
+    cur = step(s, cur, h, (s.wide ? wideBox : box) + gap, folder);
     byName.delete(s.name);
-    byName.set(s.name, { name: s.name, ninjaId: s.ninjaId, x: cur.x + ox, y: cur.y + oy, size: box });
+    byName.set(s.name, { name: s.name, ninjaId: s.ninjaId, x: cur.x + ox, y: cur.y + oy, size: s.wide ? Math.floor(wideBox) : box });
   }
   return { slots: [...byName.values()], buttons };
 }
