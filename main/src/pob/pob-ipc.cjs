@@ -23,7 +23,7 @@ async function shutdownPobWorker() {
   if (shared.pobWorker) await shared.pobWorker.shutdown();
 }
 
-const TRADE_SEARCH_URL = /^https:\/\/(www\.|br\.)?pathofexile\.com\/trade2\/search\//i;
+const TRADE_SEARCH_URL = /^https:\/\/(www\.|br\.)?pathofexile\.com\/trade\/search\//i;
 
 const asObj = (o) => (o && typeof o === 'object' ? o : {});
 

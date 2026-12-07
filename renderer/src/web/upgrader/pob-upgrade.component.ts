@@ -10,6 +10,7 @@ import {
   type TradeAuthState,
 } from '../background/bridge';
 import { DataService } from '../background/data.service';
+import { TRADE_SEARCH_URL_RE } from '../background/game';
 import { PobService } from '../background/pob.service';
 import { slotLabel } from '../compare/compare-text';
 import { groupPobLines, pobLines } from '../compare/compare-view';
@@ -563,7 +564,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
     const slot = this.activeSlot();
     const url = this.pasteUrl().trim();
     if (!this.pob.activeProfile()?.xmlPath || !slot || !url || this.searching()) return;
-    if (!/^https:\/\/(www\.|br\.)?pathofexile\.com\/trade2\/search\//i.test(url)) {
+    if (!TRADE_SEARCH_URL_RE.test(url)) {
       this.error.set(this.i18n.t('pob.up.url.invalid'));
       return;
     }

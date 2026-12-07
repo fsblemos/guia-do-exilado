@@ -9,8 +9,7 @@ export const SECTIONS: { id: Section; icon: string }[] = [
   { id: 'interface', icon: 'layers' },
   { id: 'game', icon: 'gamepad' },
   { id: 'hotkeys', icon: 'keyboard' },
-  { id: 'campaign', icon: 'route' },
-  { id: 'regex', icon: 'code' },
+  // PoE1 fork: Campaign and Regex settings hidden with their features.
   { id: 'price', icon: 'diamond' },
   { id: 'obs', icon: 'broadcast' },
   { id: 'version', icon: 'download' },

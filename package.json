@@ -1,5 +1,6 @@
 {
   "name": "guia-do-exilado",
+  "productName": "Guia do Exilado PoE1",
   "version": "0.8.0",
   "scripts": {
     "ng": "ng",
@@ -83,8 +84,8 @@
   "author": "Guia do Exilado",
   "main": "main/src/main.cjs",
   "build": {
-    "appId": "br.guiadoexilado.app",
-    "productName": "Guia do Exilado",
+    "appId": "br.guiadoexilado.poe1",
+    "productName": "Guia do Exilado PoE1",
     "copyright": "MIT — Guia do Exilado.",
     "directories": {
       "output": "release",
@@ -128,7 +129,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "perMachine": false,
-      "shortcutName": "Guia do Exilado",
+      "shortcutName": "Guia do Exilado PoE1",
       "artifactName": "${productName}-${version}-instalador.${ext}"
     },
     "portable": {

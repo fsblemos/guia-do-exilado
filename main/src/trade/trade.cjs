@@ -5,6 +5,7 @@ const { app, net } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const tradeAuth = require('./trade-auth.cjs');
+const game = require('../app/game.cjs');
 
 const GGG = 'https://www.pathofexile.com';
 const NINJA = 'https://poe.ninja';
@@ -27,9 +28,55 @@ const DATA_TTL_MS = 12 * 60 * 60 * 1000;
 const FAIL_TTL_MS = 3 * 60 * 1000;
 const UPGRADE_MAX_ATTEMPTS = 8;
 // Same names as the trade "static" group ids.
-const NINJA_TYPES = new Set(['Currency', 'Fragments', 'Abyss', 'UncutGems', 'LineageSupportGems', 'Essences', 'SoulCores', 'Idols', 'Runes', 'Ritual', 'Expedition', 'Delirium', 'Breach']);
+// poe.ninja PoE1 exchange types (the same ids the site uses in its URLs).
+const NINJA_TYPES = new Set([
+  'Currency', 'Fragment', 'DivinationCard', 'Fossil', 'Resonator', 'Essence', 'Oil', 'DeliriumOrb', 'Scarab', 'Incubator',
+  'Astrolabe', 'EnshroudingCrystal', 'AllflameEmber', 'Tattoo', 'Omen', 'Artifact', 'Runegraft', 'Djinn', 'Memory',
+]);
 
 const { tr } = require('../app/lang.cjs');
+
+// Trade "static" group id (e.g. "Oils", "DelveFossils", "Cards") -> poe.ninja PoE1 type. Already a ninja type: kept.
+const NINJA_BY_GROUP = [
+  [/^currency$|catalyst|exotic/i, 'Currency'],
+  [/card/i, 'DivinationCard'],
+  [/fossil/i, 'Fossil'],
+  [/resonator/i, 'Resonator'],
+  [/essence/i, 'Essence'],
+  [/oil/i, 'Oil'],
+  [/deliriumorb|delirium/i, 'DeliriumOrb'],
+  [/scarab/i, 'Scarab'],
+  [/incubat/i, 'Incubator'],
+  [/astrolabe/i, 'Astrolabe'],
+  [/enshrouding|crystal/i, 'EnshroudingCrystal'],
+  [/allflame|ember/i, 'AllflameEmber'],
+  [/tattoo/i, 'Tattoo'],
+  [/omen/i, 'Omen'],
+  [/runegraft/i, 'Runegraft'],
+  [/expedition|artifact/i, 'Artifact'],
+  [/memor/i, 'Memory'],
+  [/djinn/i, 'Djinn'],
+  [/fragment|splinter|breach|timeless|vaal|sacrifice|mortal|uber|invitation/i, 'Fragment'],
+];
+
+function ninjaType(type) {
+  const t = String(type || '');
+  if (NINJA_TYPES.has(t)) return t;
+  for (const [re, ninja] of NINJA_BY_GROUP) if (re.test(t)) return ninja;
+  return t;
+}
+
+// poe.ninja `core` -> factor that turns a primary value into Divine, and rates as "units of X per Divine".
+function divineBase(core) {
+  const primary = core?.primary || 'divine';
+  const rates = core?.rates || {};
+  if (primary === 'divine') return { factor: 1, rates: { ...rates } };
+  const divPerPrimary = Number(rates.divine);
+  if (!(divPerPrimary > 0)) return { factor: 1, rates: { ...rates } };
+  const out = { [primary]: 1 / divPerPrimary };
+  for (const [k, v] of Object.entries(rates)) if (k !== 'divine' && Number(v) > 0) out[k] = Number(v) / divPerPrimary;
+  return { factor: divPerPrimary, rates: out };
+}
 
 class TradeError extends Error {
   constructor(message, extra = {}) {
@@ -220,9 +267,9 @@ class TradeClient {
     if (guess && !force && Date.now() - guess.at < FAIL_TTL_MS) return guess.value;
     const failure = !force && this.recentFailure('leagues');
     if (failure) throw failure;
-    const tradeList = this.http(`${GGG}/api/trade2/data/leagues`, { fresh: force, forceAnonymous: true }).catch((err) => { throw this.failed('leagues', err); });
-    const [j, st] = await Promise.all([tradeList, this.http(`${NINJA}/poe2/api/data/index-state`, { fresh: force }).catch((err) => { this.log('liga: index-state falhou, liga adivinhada', { msg: err.message }); return null; })]);
-    const list = (j.result || []).map((l) => ({ id: l.id, text: l.text || l.id }));
+    const tradeList = this.http(`${GGG}${game.tradeDataPath('leagues')}`, { fresh: force, forceAnonymous: true }).catch((err) => { throw this.failed('leagues', err); });
+    const [j, st] = await Promise.all([tradeList, this.http(`${NINJA}/${game.NINJA_GAME}/api/data/index-state`, { fresh: force }).catch((err) => { this.log('liga: index-state falhou, liga adivinhada', { msg: err.message }); return null; })]);
+    const list = (j.result || []).filter((l) => !l.realm || l.realm === game.TRADE_LEAGUE_REALM).map((l) => ({ id: l.id, text: l.text || l.id }));
     let suggested = '';
     try {
       const cur = (st?.economyLeagues || []).find((l) => l.indexed && !l.hardcore && l.name !== 'Standard' && list.some((x) => x.id === l.name));
@@ -281,7 +328,7 @@ class TradeClient {
     let failure = this.recentFailure(key);
     if (!failure) {
       try {
-        const [stats, items, stat] = await Promise.all(['stats', 'items', 'static'].map((p) => this.http(`${base}/api/trade2/data/${p}`, { forceAnonymous: true })));
+        const [stats, items, stat] = await Promise.all(['stats', 'items', 'static'].map((p) => this.http(`${base}${game.tradeDataPath(p)}`, { forceAnonymous: true })));
         const data = { stats: stats.result, items: items.result, static: stat.result, ...(stamp ? { at: Date.now() } : {}) };
         try {
           fs.mkdirSync(this.dataDir, { recursive: true });
@@ -320,7 +367,7 @@ class TradeClient {
     const key = 'search:' + (opts.forceAnonymous ? 'anon:' : '') + league + JSON.stringify(query);
     const hit = this.cached(key, CACHE_TTL_MS);
     if (hit) return hit;
-    const j = await this.httpOrAnonymous(`${GGG}/api/trade2/search/poe2/${encodeURIComponent(league)}`, {
+    const j = await this.httpOrAnonymous(`${GGG}${game.tradeSearchPath(league)}`, {
       method: 'POST',
       body: query,
       gate: 'search',
@@ -336,7 +383,7 @@ class TradeClient {
     const key = 'fetch:' + ids.join(',');
     const hit = this.cached(key, CACHE_TTL_MS);
     if (hit) return hit;
-    const j = await this.httpOrAnonymous(`${GGG}/api/trade2/fetch/${ids.join(',')}?query=${queryId}&realm=poe2`, {
+    const j = await this.httpOrAnonymous(`${GGG}${game.tradeFetchPath(ids, queryId)}`, {
       gate: 'fetch',
       maxWaitMs: opts.maxWaitMs ?? MAX_WAIT_MS,
       forceAnonymous: !!opts.forceAnonymous,
@@ -351,13 +398,14 @@ class TradeClient {
     const key = 'exchange:' + league + JSON.stringify(query);
     const hit = this.cached(key, CACHE_TTL_MS);
     if (hit) return hit;
-    const j = await this.httpOrAnonymous(`${GGG}/api/trade2/exchange/poe2/${encodeURIComponent(league)}`, { method: 'POST', body: query, gate: 'exchange' });
+    const j = await this.httpOrAnonymous(`${GGG}${game.tradeExchangePath(league)}`, { method: 'POST', body: query, gate: 'exchange' });
     const result = Array.isArray(j.result) ? j.result : Object.values(j.result || {});
     return this.remember(key, { id: j.id, total: j.total || 0, result });
   }
 
   // Prices in Divine; a failed download keeps the old prices, but with `force` the failure is reported.
   async ninja(league, type, force = false) {
+    type = ninjaType(type);
     if (!NINJA_TYPES.has(type)) return null;
     const key = `${league}:${type}`;
     let entry = this.prices.get(key);
@@ -394,14 +442,17 @@ class TradeClient {
 
   async fetchPrices(league, type) {
     // Always revalidated: our memory is the cache, so `at` is the real time of the prices.
-    const j = await this.http(`${NINJA}/poe2/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`, { fresh: true });
+    const j = await this.http(`${NINJA}/${game.NINJA_GAME}/api/economy/exchange/current/overview?league=${encodeURIComponent(league)}&type=${encodeURIComponent(type)}`, { fresh: true });
     const names = new Map((j.items || []).map((i) => [i.id, i]));
+    // The app works in Divine. PoE1 answers in Chaos (core.primary = "chaos", core.rates.divine = Divine per Chaos):
+    // convert every value and turn the rates into "units per Divine", the same shape PoE2 returns.
+    const conv = divineBase(j.core);
     const lines = {};
     for (const l of j.lines || []) {
       const it = names.get(l.id);
       lines[l.id] = {
         name: it?.name || l.id,
-        value: l.primaryValue,
+        value: l.primaryValue == null ? l.primaryValue : l.primaryValue * conv.factor,
         change: l.sparkline?.totalChange ?? null,
         volume: l.volumePrimaryValue ?? null,
         detailsId: it?.detailsId || '',
@@ -410,12 +461,16 @@ class TradeClient {
       };
     }
     // Divine has no line of its own: it enters with value 1.
-    const primary = j.core?.primary || 'divine';
+    const primary = 'divine';
     const pit = names.get(primary);
     if (pit && !lines[primary]) lines[primary] = { name: pit.name, value: 1, change: null, volume: null, detailsId: pit.detailsId || '', image: pit.image || '', spark: [] };
+    // The original primary (Chaos in PoE1) has no line either: it is worth `factor` Divine.
+    const orig = j.core?.primary;
+    const oit = orig && orig !== primary ? names.get(orig) : null;
+    if (oit && !lines[orig]) lines[orig] = { name: oit.name, value: conv.factor, change: null, volume: null, detailsId: oit.detailsId || '', image: oit.image || '', spark: [] };
     const unpriced = {};
     for (const [id, it] of names) if (!lines[id]) unpriced[id] = { name: it.name || id, image: it.image || '' };
-    return { rates: j.core?.rates || {}, primary, lines, unpriced, at: Date.now() };
+    return { rates: conv.rates, primary, lines, unpriced, at: Date.now() };
   }
 
   _entryWeight(entry) {
@@ -643,4 +698,4 @@ class TradeClient {
   }
 }
 
-module.exports = { TradeClient, TradeError };
+module.exports = { divineBase, ninjaType, TradeClient, TradeError };

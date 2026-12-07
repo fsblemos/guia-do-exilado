@@ -1,6 +1,6 @@
 // No request is made here: the site reads the query from the URL. Tests: npm run test:trade.
 
-export const TRADE_SEARCH_BASE = 'https://www.pathofexile.com/trade2/search/poe2/';
+export const TRADE_SEARCH_BASE = 'https://www.pathofexile.com/trade/search/';
 export const DELIRIOUS_STAT = 'enchant.stat_1715784068';
 export const TIER_MIN = 1;
 export const TIER_MAX = 16;

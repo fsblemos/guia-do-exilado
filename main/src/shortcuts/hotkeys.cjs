@@ -6,6 +6,7 @@ const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const chat = require('./chat.cjs');
 const escapeKey = require('./escape-key.cjs');
+const { featureOn } = require('../app/features.cjs');
 const gameFocus = require('./game-focus.cjs');
 const macroMenu = require('../windowing/macro-menu.cjs');
 const overlays = require('../windowing/overlays.cjs');
@@ -78,7 +79,7 @@ function registerHotkeys() {
   const hk = shared.config?.hotkeys || {};
   const bindFn = (accel, fn, opts) => (accel ? tryRegister(accel, pressGuard.oncePerPress(accel, fn, opts)) : false);
   const bindHeld = (accel, onDown, onUp) => (accel ? tryRegister(accel, pressGuard.whileHeld(accel, onDown, onUp)) : false);
-  bindFn(hk.hideout, () => chat.sendChatCommand('/hideout', hk.hideout).catch((err) => dlog('hideout: erro', { msg: err.message })));
+  if (featureOn('hideout')) bindFn(hk.hideout, () => chat.sendChatCommand('/hideout', hk.hideout).catch((err) => dlog('hideout: erro', { msg: err.message })));
   if (shared.config?.window?.escMenu !== false) {
     // ESC tells a tap from a hold by itself, so it skips the press guard.
     tryRegister('Escape', escapeKey.onEscHotkey);
@@ -87,41 +88,41 @@ function registerHotkeys() {
     if (!ownKeys.includes(OPEN_GUIDE_KEY.toLowerCase())) bindFn(OPEN_GUIDE_KEY, escapeKey.onOpenHotkey);
   }
   // Logged, so "pressed and nothing opened" can be explained.
-  bindFn(hk.macroMenu, () => {
+  if (featureOn('macros')) bindFn(hk.macroMenu, () => {
     if (!macroMenu.isMacroOpen()) return void macroMenu.openMacroMenu();
     dlog('macros: menu fechado pela tecla');
     macroMenu.closeMacroMenu();
   });
-  bindFn(hk.regexMenu, () => {
+  if (featureOn('regex')) bindFn(hk.regexMenu, () => {
     if (!regexMenu.isRegexOpen()) return void regexMenu.openRegexMenu();
     dlog('regex rapida: menu fechado pela tecla');
     regexMenu.closeRegexMenu();
   });
-  if (shared.config?.layouts?.enabled !== false) bindFn(hk.zoneLayouts, () => layoutWindow.toggleLayouts());
+  if (featureOn('layouts') && shared.config?.layouts?.enabled !== false) bindFn(hk.zoneLayouts, () => layoutWindow.toggleLayouts());
   // --- slot: gems ---
 
   // --- slot: tree ---
-  if (shared.config?.tree?.enabled !== false) bindFn(hk.passiveTree, () => treeWindow.toggleTree());
+  if (featureOn('tree') && shared.config?.tree?.enabled !== false) bindFn(hk.passiveTree, () => treeWindow.toggleTree());
 
   // --- slot: stash ---
-  if (shared.config?.stash?.enabled !== false) bindHeld(hk.stashPrices, () => stashWindow.showStash().catch((err) => dlog('baú: erro', { msg: err.message })), () => stashWindow.hideStash());
+  if (featureOn('stashPrices') && shared.config?.stash?.enabled !== false) bindHeld(hk.stashPrices, () => stashWindow.showStash().catch((err) => dlog('baú: erro', { msg: err.message })), () => stashWindow.hideStash());
 
   // --- slot: runes ---
-  if (shared.config?.runes?.enabled !== false) bindFn(hk.runeshape, () => runesWindow.toggleRunes());
+  if (featureOn('runes') && shared.config?.runes?.enabled !== false) bindFn(hk.runeshape, () => runesWindow.toggleRunes());
 
-  if (shared.config?.price?.enabled !== false) {
+  if (featureOn('priceCheck') && shared.config?.price?.enabled !== false) {
     if (hk.priceLocked && hk.priceLocked === hk.priceCheck) dlog('atalhos de preço iguais: só o primeiro vale', { key: hk.priceLocked });
     // The item copy fakes a key-up of the hotkey's letter, so the guard waits for the repeats to stop.
     bindFn(hk.priceLocked, () => priceWindow.startPriceCheck(true), { fakesRelease: true });
     bindFn(hk.priceCheck, () => priceWindow.startPriceCheck(false), { fakesRelease: true });
   }
-  if (shared.config?.pob?.enabled === true) bindFn(hk.pobCompare, () => compareWindow.startCompareCheck(), { fakesRelease: true });
-  const bind = (accel, cmd) => bindFn(accel, () => overlays.send(shared.mainWin, 'hud:command', cmd));
+  if (featureOn('compare') && shared.config?.pob?.enabled === true) bindFn(hk.pobCompare, () => compareWindow.startCompareCheck(), { fakesRelease: true });
+  const bind = (accel, cmd) => featureOn('campaign') && bindFn(accel, () => overlays.send(shared.mainWin, 'hud:command', cmd));
   bind(hk.prev, { type: 'prev' });
   bind(hk.next, { type: 'next' });
   bind(hk.pause, { type: 'pause' });
   const omnikey = hk.omnikey ?? 'Capslock';
-  if (omnikey && shared.config?.itemInfo?.omnikey !== false) {
+  if (featureOn('itemInfo') && omnikey && shared.config?.itemInfo?.omnikey !== false) {
     const ok = bindFn(omnikey, () => {
       // One player key = one Ctrl+Alt+C, only with PoE2 in front.
       const fg = foregroundInfo();
@@ -132,7 +133,7 @@ function registerHotkeys() {
     });
     dlog('omnikey registrada', { key: omnikey, ok });
   }
-  if (hk.toggleHud) {
+  if (featureOn('campaign') && hk.toggleHud) {
     bindFn(hk.toggleHud, () => {
       shared.config.hud = { ...(shared.config.hud || {}), enabled: shared.config?.hud?.enabled === false };
       shared.configStore.write(shared.config);

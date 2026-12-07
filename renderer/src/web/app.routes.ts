@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
+import { HOME_ROUTE } from './background/features';
 
 export const routes: Routes = [
   { path: 'macros', loadComponent: () => import('./macros/macro-menu.component').then((m) => m.MacroMenuComponent) },
@@ -28,7 +29,7 @@ export const routes: Routes = [
     path: '',
     loadComponent: () => import('./shell/shell.component').then((m) => m.ShellComponent),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'campanha' },
+      { path: '', pathMatch: 'full', redirectTo: HOME_ROUTE },
       { path: 'campanha', loadComponent: () => import('./leveling/campaign.component').then((m) => m.CampaignComponent) },
       { path: 'atos', redirectTo: 'campanha' },
       { path: 'mapas', redirectTo: () => inject(Router).parseUrl('/regex?type=maps') },
@@ -46,5 +47,5 @@ export const routes: Routes = [
       { path: 'configuracoes', loadComponent: () => import('./settings/settings.component').then((m) => m.SettingsComponent) },
     ],
   },
-  { path: '**', redirectTo: 'campanha' },
+  { path: '**', redirectTo: HOME_ROUTE },
 ];

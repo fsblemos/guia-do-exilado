@@ -42,7 +42,7 @@ function openCraftOfExile(text) {
     // This warning breaks the import.
     .replace(/-{8}\nYou cannot use this item[^\n]*\n?/g, '')
     .trim();
-  const base = 'https://www.craftofexile.com/?game=poe2';
+  const base = 'https://www.craftofexile.com/?game=poe1';
   if (!looksLikeItem(clean) || clean.length > 20000) {
     shell.openExternal(base);
     return;
