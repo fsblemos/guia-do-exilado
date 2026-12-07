@@ -29,9 +29,12 @@ export function catalystAmounts(itemClass: string): number[] {
   return itemClass === 'Jewels' ? [0, 20] : [0, 20, 30, 40, 50];
 }
 
+const CATALYST_EDITOR = false as boolean;
+
 // Ring, amulet or jewel, not unique and still modifiable.
 export function canCatalyst(item: ParsedItem): boolean {
-  return /^(Rings|Amulets|Jewels)$/.test(item.itemClass) && item.rarity !== 'Unique' && item.rarity !== 'Normal' && !item.corrupted && !item.mirrored && !item.sanctified && !item.unidentified;
+  // PoE1 fork: the editor simulates PoE2 catalysts; off until it is redone for PoE1 quality catalysts.
+  return CATALYST_EDITOR && /^(Rings|Amulets|Jewels)$/.test(item.itemClass) && item.rarity !== 'Unique' && item.rarity !== 'Normal' && !item.corrupted && !item.mirrored && !item.sanctified && !item.unidentified;
 }
 
 function tagsOf(mod: ItemMod): Set<string> {

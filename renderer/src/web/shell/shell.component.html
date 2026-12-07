@@ -51,6 +51,7 @@
       <span class="muted">{{ log.className() }} · {{ 'level.char' | t }} {{ log.level() }}</span>
     </div>
   }
+  @if (showCampaign) {
   <div class="st-item">
     <app-icon name="timer" [size]="15" />
     <span class="val">{{ timer.totalLabel() }}</span>
@@ -59,6 +60,7 @@
       <span class="muted reason">({{ timerReason() }})</span>
     }
   </div>
+  }
 
   @if (updates.status(); as up) {
     @if (up.state === 'available' || up.state === 'downloading' || up.state === 'installing' || (up.state === 'error' && up.latest)) {

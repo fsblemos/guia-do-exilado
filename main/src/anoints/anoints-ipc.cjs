@@ -1,4 +1,5 @@
 'use strict';
+const { featureOn } = require('../app/features.cjs');
 // One click = one search; nothing is sent unless the game gets the focus.
 const { clipboard, ipcMain } = require('electron');
 const shared = require('../app/shared.cjs');
@@ -121,7 +122,8 @@ function lostGame() {
 
 function registerAnointsIpc() {
   ipcMain.handle('anoints:search', (_e, text) => searchInGame(text));
-  clipboardWatch.registerItemRoute('emotion', takeEmotionStack, emotionRouteEnabled);
+  // PoE1 fork: the Instill tool (PoE2 emotions) is hidden.
+  if (featureOn('anoints')) clipboardWatch.registerItemRoute('emotion', takeEmotionStack, emotionRouteEnabled);
 }
 
 Object.assign(exports, { registerAnointsIpc, searchInGame, staleStock });

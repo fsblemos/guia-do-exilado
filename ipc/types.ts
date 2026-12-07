@@ -497,7 +497,7 @@ export interface PobTraderSearchOpts {
   loadout?: string;
   slotName: string;
   nodeId?: number | null;
-  jewelType?: 'Base' | 'Radius';
+  jewelType?: 'Base' | 'Abyss';
   league: string;
   tradeType: 'securable' | 'available' | 'onlineleague' | 'online' | 'any';
   fetchPages?: number;
@@ -524,7 +524,7 @@ export interface PobTraderDetectSlotData {
   slot_name?: string;
   slot_label?: string;
   node_id?: number | null;
-  jewel_type?: 'Base' | 'Radius';
+  jewel_type?: 'Base' | 'Abyss';
   item?: PobTraderItemSummary | null;
   equipped?: PobTraderItemSummary | null;
   needs_temp_baseline?: boolean;
@@ -619,7 +619,7 @@ export interface ExiladoLootfilterApi {
 export interface ExiladoPobTraderApi {
   getMeta(opts?: { buildPath?: string; pobPath?: string; context?: PobContext; itemSet?: string; treeSet?: string; loadout?: string }): Promise<PobReply<PobTraderMetaData>>;
   detectSlot(opts: { buildPath?: string; pobPath?: string; context?: PobContext; itemSet?: string; treeSet?: string; loadout?: string; itemRaw: string }): Promise<PobReply<PobTraderDetectSlotData>>;
-  listSlotMods(opts: { buildPath?: string; pobPath?: string; slotName: string; nodeId?: number | null; jewelType?: 'Base' | 'Radius'; baselineItemRaw?: string }): Promise<PobReply<{ mods: PobTraderSlotMod[]; item_category?: string }>>;
+  listSlotMods(opts: { buildPath?: string; pobPath?: string; slotName: string; nodeId?: number | null; jewelType?: 'Base' | 'Abyss'; baselineItemRaw?: string }): Promise<PobReply<{ mods: PobTraderSlotMod[]; item_category?: string }>>;
   searchUpgrades(opts: PobTraderSearchOpts): Promise<PobReply<PobTraderSearchResult> & { retry?: number }>;
   evaluateUrl(opts: { url: string; league?: string; fetchPages?: number; buildPath?: string; pobPath?: string; context?: PobContext; itemSet?: string; treeSet?: string; loadout?: string; slotName: string; nodeId?: number | null; statWeights?: PobTraderStatWeight[]; augmentBehaviour?: 'Copy Current' | 'Keep' | 'Remove'; anointBehaviour?: 'Copy Current' | 'Keep' | 'Remove'; baselineItemRaw?: string }): Promise<PobReply<PobTraderSearchResult> & { retry?: number }>;
   onProgress(cb: (p: PobTraderProgress) => void): Unsub;

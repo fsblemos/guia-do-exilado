@@ -169,8 +169,8 @@ export class PobService implements OnDestroy {
     this.clearError();
     const xmlPath = await bridge.pob.pickXml();
     if (!xmlPath) return null;
-    const base = xmlPath.split(/[\\/]/).pop() || 'Build PoB2';
-    const name = base.replace(/\.xml$/i, '').slice(0, 50) || 'Build PoB2';
+    const base = xmlPath.split(/[\\/]/).pop() || 'Build PoB';
+    const name = base.replace(/\.xml$/i, '').slice(0, 50) || 'Build PoB';
     const profile: PobBuildProfile = {
       id: `pob-${Date.now()}`,
       name,
@@ -211,7 +211,7 @@ export class PobService implements OnDestroy {
         this.setErr(res, 'import');
         return null;
       }
-      const name = (customName.trim() || this.defaultName(res.data.meta) || 'Build PoB2').slice(0, 50);
+      const name = (customName.trim() || this.defaultName(res.data.meta) || 'Build PoB').slice(0, 50);
       const profile: PobBuildProfile = {
         id,
         name,
@@ -358,7 +358,7 @@ export class PobService implements OnDestroy {
   async evaluateText(itemRaw: string): Promise<PobReply<PobEvaluateData>> {
     const prof = this.activeProfile();
     if (!prof || !prof.xmlPath) {
-      return { ok: false, error: 'No PoB2 build profile selected.', code: 'NO_BUILD_LOADED' };
+      return { ok: false, error: 'No PoB build profile selected.', code: 'NO_BUILD_LOADED' };
     }
     this.busy.set(true);
     this.clearError();

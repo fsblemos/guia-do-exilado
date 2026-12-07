@@ -14,11 +14,16 @@ export function buildPlan(rawItem: ParsedItem, data: PriceDataService, range: nu
 
   const exchange = createExchangePlan(item, data, base);
   if (exchange) return exchange;
-  if (item.rarity === 'Gem' || /Gems$/.test(item.itemClass)) return createGemPlan(item, base);
+  if (item.rarity === 'Gem' || /Gems$/.test(item.itemClass)) return withTypeQuery(createGemPlan(item, base), data);
 
   const plan = createItemPlan(item, data, base);
   if (plan.mode === 'unsupported') return plan;
   // No mod comes checked: only the pseudo mods and important properties.
   const { stats, unmatched } = createStatFilters(item, data, range, plan.isWaystone);
-  return applyPreset(item, plan, stats, unmatched, range, preset);
+  return withTypeQuery(applyPreset(item, plan, stats, unmatched, range, preset), data);
+}
+
+function withTypeQuery(plan: PricePlan, data: PriceDataService): PricePlan {
+  const name = plan.gem ?? plan.baseType;
+  return name ? { ...plan, typeQuery: data.tradeType(name) } : plan;
 }

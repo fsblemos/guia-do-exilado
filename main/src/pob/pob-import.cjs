@@ -1,5 +1,5 @@
 'use strict';
-/** Build import (PoB2 XML, export code or pobb.in link), saved as XML in the app's builds folder. */
+/** Build import (PoB XML, export code or pobb.in link), saved as XML in the app's builds folder. */
 const fs = require('node:fs');
 const path = require('node:path');
 const zlib = require('node:zlib');
@@ -144,7 +144,7 @@ function atomicWriteBytes(destPath, data) {
 async function importPobCode(rawInput, destPath = '') {
   const input = String(rawInput || '').trim();
   if (!input) {
-    throw new Error('No PoB2 code, XML, or pobb.in link was provided.');
+    throw new Error('No Path of Building code, XML, or pobb.in link was provided.');
   }
 
   let sourceKind = 'code';

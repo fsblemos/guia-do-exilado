@@ -19,6 +19,7 @@ import { ChannelBadgeComponent } from '../ui/channel-badge.component';
 import { HelpDialogComponent } from '../ui/help-dialog.component';
 import { IntroComponent } from '../ui/intro.component';
 
+import { HOME_ROUTE, VISIBLE_ROUTES, featureOn } from '../background/features';
 @Component({
   selector: 'app-shell',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, TPipe, IconComponent, EmblemComponent, ChannelBadgeComponent, IntroComponent, HelpDialogComponent],
@@ -53,6 +54,8 @@ export class ShellComponent {
   private readonly mapTracker = inject(MapTrackerService);
   protected readonly lootfilterNotice = inject(LootfilterNoticeService);
 
+  protected readonly showCampaign = featureOn('campaign');
+  // PoE1 fork: only the enabled features are listed (see background/features.ts).
   protected readonly nav = [
     { path: '/campanha', icon: 'map', label: 'nav.campaign' },
     { path: '/regex', icon: 'search', label: 'nav.regex' },
@@ -62,10 +65,10 @@ export class ShellComponent {
     { path: '/guias', icon: 'book', label: 'nav.guides' },
     { path: '/builds', icon: 'swords', label: 'nav.builds' },
     { path: '/ferramentas', icon: 'sliders', label: 'nav.tools' },
-  ];
+  ].filter((n) => VISIBLE_ROUTES.has(n.path));
 
   constructor() {
-    inject(HudSyncService).init(() => void this.router.navigateByUrl('/campanha'));
+    inject(HudSyncService).init(() => void this.router.navigateByUrl('/' + HOME_ROUTE));
     this.lootfilterNotice.init();
     const pob = inject(PobService);
     const unsub = bridge.pobTrader.onOpenFromItem((payload) => {

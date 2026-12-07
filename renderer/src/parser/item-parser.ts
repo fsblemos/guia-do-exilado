@@ -36,6 +36,14 @@ export interface ParsedItem {
   attrs: { label: string; value: string }[];
   properties: { label: string; value: string }[];
   sockets?: string;
+  // PoE1: total sockets and the largest linked group ("R-G-B B" = 4 sockets, 3 links).
+  socketCount?: number;
+  links?: number;
+  // PoE1 influences ("Shaper", "Elder", "Crusader", "Redeemer", "Hunter", "Warlord", "Searing Exarch", "Eater of Worlds").
+  influences: string[];
+  synthesised: boolean;
+  fracturedItem: boolean;
+  split: boolean;
   mods: ItemMod[];
   corrupted: boolean;
   twiceCorrupted: boolean;
@@ -51,6 +59,16 @@ export interface ParsedItem {
 }
 
 const SEP = /^-{8}$/;
+const INFLUENCE_LINE = /^(Shaper|Elder|Crusader|Redeemer|Hunter|Warlord|Searing Exarch|Eater of Worlds) Item$/;
+const FLAG_LINE = /^((Shaper|Elder|Crusader|Redeemer|Hunter|Warlord|Searing Exarch|Eater of Worlds|Synthesised|Fractured) Item|Split|Relic Unique|Corrupted|Unidentified|Mirrored)$/;
+
+// PoE1 sockets: letters R/G/B/W/A/D; "-" links two sockets, a space starts a new group. Null for PoE2 ("S S").
+export function poe1Sockets(text: string): { count: number; links: number } | null {
+  const t = text.trim();
+  if (!/^[RGBWAD]([- ][RGBWAD])*$/.test(t)) return null;
+  const groups = t.split(' ').map((g) => g.split('-').length);
+  return { count: groups.reduce((a, b) => a + b, 0), links: Math.max(...groups) };
+}
 const HEADER = /^\{\s*([A-Za-z ]*?)\s*Modifier(?:\s+"([^"]+)")?(?:\s*\((?:Tier|Rank):\s*(\d+)\))?(?:\s*—\s*(.+?))?\s*\}$/i;
 
 function headerKind(words: string): { kind: ModKind; origin: ModOrigin } {
@@ -147,6 +165,10 @@ export function parseItem(raw: string): ParsedItem | null {
     base: names[1] ?? '',
     attrs: [],
     properties: [],
+    influences: [],
+    synthesised: false,
+    fracturedItem: false,
+    split: false,
     mods: [],
     corrupted: false,
     twiceCorrupted: false,
@@ -163,6 +185,22 @@ export function parseItem(raw: string): ParsedItem | null {
   let afterItemLevel = false;
   for (const sec of sections.slice(1)) {
     const first = sec[0];
+    // PoE1 flag lines (influences, Synthesised/Fractured/Split): each on its own line, sometimes several in one section.
+    if (sec.every((l) => FLAG_LINE.test(l))) {
+      for (const l of sec) {
+        const inf = INFLUENCE_LINE.exec(l);
+        if (inf) {
+          if (!item.influences.includes(inf[1])) item.influences.push(inf[1]);
+        } else if (l === 'Synthesised Item') item.synthesised = true;
+        else if (l === 'Fractured Item') item.fracturedItem = true;
+        else if (l === 'Split') item.split = true;
+        else if (l === 'Corrupted') item.corrupted = true;
+        else if (l === 'Unidentified') item.unidentified = true;
+        else if (l === 'Mirrored') item.mirrored = true;
+        else if (l === 'Relic Unique') item.foil = true;
+      }
+      continue;
+    }
     if (sec.length === 1 && /^(Corrupted|Twice Corrupted|Unidentified|Mirrored|Sanctified|Foil Unique)$/.test(first)) {
       if (first === 'Corrupted') item.corrupted = true;
       if (first === 'Twice Corrupted') item.corrupted = item.twiceCorrupted = true;
@@ -197,6 +235,11 @@ export function parseItem(raw: string): ParsedItem | null {
     }
     if (first.startsWith('Sockets: ')) {
       item.sockets = first.slice(9).trim();
+      const poe1 = poe1Sockets(item.sockets);
+      if (poe1) {
+        item.socketCount = poe1.count;
+        item.links = poe1.links;
+      }
       continue;
     }
     if (first.startsWith('Note: ')) continue;

@@ -10,6 +10,7 @@ import {
   type TradeAuthState,
 } from '../background/bridge';
 import { DataService } from '../background/data.service';
+import { TRADE_SEARCH_URL_RE } from '../background/game';
 import { PobService } from '../background/pob.service';
 import { slotLabel } from '../compare/compare-text';
 import { groupPobLines, pobLines } from '../compare/compare-view';
@@ -144,7 +145,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
 
   protected readonly jewelTypeOptions = computed<SelectOption[]>(() => [
     { value: 'Base', label: this.i18n.t('pob.up.jewel.base') },
-    { value: 'Radius', label: this.i18n.t('pob.up.jewel.radius') },
+    { value: 'Abyss', label: this.i18n.t('pob.up.jewel.abyss') },
   ]);
 
   protected readonly statOptions = computed<SelectOption[]>(() => {
@@ -473,7 +474,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
     if (this.advancedOpen()) void this.loadSlotMods();
   }
 
-  protected setJewelType(val: 'Base' | 'Radius'): void {
+  protected setJewelType(val: 'Base' | 'Abyss'): void {
     this.jewelType.set(val);
     this.store.lastModsKey = '';
     void this.loadSlotMods();
@@ -563,7 +564,7 @@ export class PobUpgradeComponent implements OnInit, OnDestroy {
     const slot = this.activeSlot();
     const url = this.pasteUrl().trim();
     if (!this.pob.activeProfile()?.xmlPath || !slot || !url || this.searching()) return;
-    if (!/^https:\/\/(www\.|br\.)?pathofexile\.com\/trade2\/search\//i.test(url)) {
+    if (!TRADE_SEARCH_URL_RE.test(url)) {
       this.error.set(this.i18n.t('pob.up.url.invalid'));
       return;
     }

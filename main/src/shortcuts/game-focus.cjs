@@ -1,4 +1,5 @@
 'use strict';
+const { featureOn } = require('../app/features.cjs');
 const { BrowserWindow, powerMonitor } = require('electron');
 const { foregroundInfo, foregroundGameElevated, restoreForeground, gameWindowExists, setExtraTitle, foregroundHandle, gameWindowBelow } = require('../app/win32.cjs');
 const shared = require('../app/shared.cjs');
@@ -282,9 +283,9 @@ function pollEnv() {
     overlays.send(shared.mainWin, 'env:update', env);
   }
 
-  // HUD only with PoE2 in front and the character in an area.
+  // HUD only with the game in front and the character in an area.
   if (shared.hudWin && !shared.hudWin.isDestroyed()) {
-    const wanted = shared.config?.hud?.enabled !== false;
+    const wanted = featureOn('campaign') && shared.config?.hud?.enabled !== false;
     const onlyWithGame = shared.config?.hud?.onlyWithGame !== false;
     const hideOutside = shared.config?.hud?.hideOutsideCampaign !== false;
     const inGame = shared.game.hasArea && !shared.game.atLogin && (!hideOutside || shared.game.campaign);

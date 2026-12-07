@@ -10,9 +10,11 @@ import { type Listing, type PricePlan } from '../filters/interfaces';
 import type { BulkRow, ExchangeResult, FetchedItem, ListingRow, NinjaRef } from './price.models';
 import { groupListings, sellerStatus, timeAgo, toListingRows } from './listing-rows';
 
+import { NINJA_ECONOMY, tradeSearchUrl } from '../../background/game';
+
 export type { BulkRow, ListingRow, NinjaRef } from './price.models';
 
-const NINJA_BASE = 'https://poe.ninja/poe2/economy';
+const NINJA_BASE = NINJA_ECONOMY;
 
 // One query per player action.
 @Injectable({ providedIn: 'root' })
@@ -167,7 +169,8 @@ export class PriceService {
   async loadOils(): Promise<void> {
     const lg = this.league();
     if (!lg) return;
-    const r = await bridge.price.ninja(lg, 'Delirium');
+    // PoE1 anoints use Blight oils.
+    const r = await bridge.price.ninja(lg, 'Oil');
     if (!r.ok || !r.data || lg !== this.league()) return;
     const out: Record<string, number> = {};
     for (const [id, l] of Object.entries(r.data.lines)) out[id] = l.value;
@@ -225,7 +228,7 @@ export class PriceService {
 
   tradeUrl(): string {
     const id = this.queryId();
-    const url = `https://www.pathofexile.com/trade2/search/poe2/${encodeURIComponent(this.league())}/${id}`;
+    const url = tradeSearchUrl(this.league(), id);
     return id ? tradeSiteUrl(url, this.cfg.config().ui?.gameNames === 'pt' ? 'pt' : 'en') : '';
   }
 

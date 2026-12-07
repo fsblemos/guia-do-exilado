@@ -99,12 +99,14 @@ const BROWSER_TITLE = /(google chrome|microsoft.{0,2}edge|mozilla firefox|brave|
 function matchGame(className, title) {
   const t = String(title || '');
   const isPoeClass = className === 'POEWindowClass';
-  if (isPoeClass && /path of exile 2/i.test(t)) return 'classe+título';
+  // PoE1 is called just "Path of Exile"; PoE2 ("Path of Exile 2") is left alone by this fork.
+  const isPoe2Title = /path of exile 2/i.test(t);
+  if (isPoeClass && /^path of exile\s*$/i.test(t.trim())) return 'classe+título';
   if (extraTitle && t.toLowerCase().includes(extraTitle) && !BROWSER_TITLE.test(t)) return 'título do jogador';
   // A browser tab with the game name in its title is not the game (the real title is short, no browser brand).
-  if (/^path of exile 2\b/i.test(t.trim()) && t.length <= 60 && !BROWSER_TITLE.test(t)) return 'só título';
-  // PoE class with an unexpected title (e.g. translated or empty). PoE1 is called just "Path of Exile".
-  if (isPoeClass && !/^path of exile\s*$/i.test(t.trim())) return 'só classe';
+  if (/^path of exile\s*$/i.test(t.trim()) && !BROWSER_TITLE.test(t)) return 'só título';
+  // PoE class with an unexpected title (e.g. translated or empty), as long as it is not PoE2.
+  if (isPoeClass && !isPoe2Title) return 'só classe';
   return '';
 }
 
@@ -201,7 +203,7 @@ function foregroundGameElevated() {
   }
 }
 
-// PoE1 is excluded by the "Path of Exile" title or by the folder.
+// PoE2 is excluded by the "Path of Exile 2" title or by the folder.
 // Other programs' processes are only looked at when no window has the game class (game with an unknown class).
 function matchByExe(a, hwnd, className, title) {
   if (className !== 'POEWindowClass' && (BROWSER_TITLE.test(String(title)) || gameWindowExists() !== false)) return '';
@@ -209,8 +211,8 @@ function matchByExe(a, hwnd, className, title) {
   if (!full) return '';
   const name = full.split(/[\\/]/).pop();
   if (!POE_EXE.test(name)) return '';
-  if (/path of exile 2/i.test(full) || /path of exile 2/i.test(title)) return 'executável';
-  return /^path of exile\s*$/i.test(String(title).trim()) ? '' : 'executável';
+  if (/path of exile 2/i.test(full) || /path of exile 2/i.test(String(title))) return '';
+  return 'executável';
 }
 
 // Finds the window by class only (the process is not opened); null = could not check.

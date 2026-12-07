@@ -54,6 +54,6 @@ export class EconomyDetailComponent {
     let lg = this.state.league().toLowerCase();
     const hc = lg.startsWith('hc ');
     lg = lg.replace(/^hc /, '').replace(/[^a-z0-9]/g, '') + (hc ? 'hc' : '');
-    void bridge.files.openExternal(`https://poe.ninja/poe2/economy/${lg}/${slug}/${r.detailsId}`);
+    void bridge.files.openExternal(`https://poe.ninja/poe1/economy/${lg}/${slug}/${r.detailsId}`);
   }
 }

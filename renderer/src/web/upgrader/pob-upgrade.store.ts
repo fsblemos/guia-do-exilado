@@ -58,7 +58,7 @@ export class PobUpgradeStore {
   // Listings are measured as sold, with their own runes and anoint, like the in-game card.
   readonly augmentBehaviour = signal<Behaviour>('Keep');
   readonly anointBehaviour = signal<Behaviour>('Keep');
-  readonly jewelType = signal<'Base' | 'Radius'>('Base');
+  readonly jewelType = signal<'Base' | 'Abyss'>('Base');
   readonly requiredMods = signal<PobTraderModConstraint[]>([]);
   readonly blockedMods = signal<PobTraderModConstraint[]>([]);
   readonly pasteUrl = signal('');

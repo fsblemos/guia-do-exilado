@@ -258,7 +258,13 @@ local function resolve_category(slot_name, existing_item, jewel_type)
 		return nil, nil
 	end
 	if cat == "Jewel" then
-		cat = tostring(jewel_type or "Base") .. "Jewel"
+		-- PoB1 jewel subtypes: Base (jewel.base) or Abyss (jewel.abyss); "Radius" is a PoB2 leftover.
+		local kind = tostring(jewel_type or "Base")
+		if kind == "Abyss" then
+			cat, q_str = "AbyssJewel", "jewel.abyss"
+		else
+			cat, q_str = "BaseJewel", "jewel.base"
+		end
 	elseif cat == "weapon.flail" then
 		cat = "Flail"
 	elseif cat == "Life Flask" then
@@ -302,10 +308,10 @@ local function encode_trade_url(league, query_table)
 	if tradeHelpers and type(tradeHelpers.B64GzipEncode) == "function" then
 		local encoded_q = tradeHelpers.B64GzipEncode(json_str)
 		if encoded_q then
-			return "https://www.pathofexile.com/trade2/search/poe2/" .. encoded_league .. "/" .. encoded_q
+			return "https://www.pathofexile.com/trade/search/" .. encoded_league .. "/" .. encoded_q
 		end
 	end
-	return "https://www.pathofexile.com/trade2/search/poe2/" .. encoded_league .. "?q=" .. url_encode_str(json_str)
+	return "https://www.pathofexile.com/trade/search/" .. encoded_league .. "?q=" .. url_encode_str(json_str)
 end
 
 local function parse_trade_color_tone(line)
@@ -772,11 +778,8 @@ function M.generate_query(params)
 		end
 
 		local stat_weights = resolve_stat_weights(params.stat_weights)
-		local test_item_type = active_item and active_item.baseName or "Diamond"
+		local test_item_type = active_item and active_item.baseName or "Unset Amulet"
 		local item_raw_str = "Rarity: RARE\nStat Tester\n" .. test_item_type
-		if jewel_type == "Radius" then
-			item_raw_str = "Rarity: RARE\nStat Tester\nTime-Lost Sapphire\nRadius: Small\nImplicits: 0"
-		end
 		local test_item = parse_item_raw(item_raw_str)
 
 		local calc_func, base_output = build.calcsTab:GetMiscCalculator()
@@ -840,17 +843,7 @@ function M.generate_query(params)
 			end
 		end
 
-		if jewel_type == "Radius" then
-			local radius_mods = {}
-			for k, v in pairs(mod_data["Explicit"] or {}) do
-				if v.RadiusJewel then
-					radius_mods[k] = v
-				end
-			end
-			generate_weights(radius_mods)
-		else
-			generate_weights(mod_data["Explicit"])
-		end
+		generate_weights(mod_data["Explicit"])
 		generate_weights(mod_data["Implicit"])
 		if params.include_corrupted ~= false then
 			generate_weights(mod_data["Corrupted"])
@@ -940,10 +933,11 @@ function M.generate_query(params)
 			end
 			if type(params.sockets) == "number" and params.sockets > 0 then
 				budget = budget - 3
-				filters.equipment_filters = {
+				-- PoE1 trade: sockets live in socket_filters (PoE2 used equipment_filters.rune_sockets).
+				filters.socket_filters = {
 					disabled = false,
 					filters = {
-						rune_sockets = { min = m_floor(params.sockets) },
+						sockets = { min = m_floor(params.sockets) },
 					},
 				}
 			end
@@ -1149,7 +1143,7 @@ end
 
 local function trade_entry_to_raw(trade_entry)
 	local item = trade_entry.item or {}
-	local spirit, armour, evasion, es, charm_slots, quality, radius, limit
+	local spirit, armour, evasion, es, ward, charm_slots, quality, radius, limit
 
 	if type(item.properties) == "table" then
 		for _, prop in ipairs(item.properties) do
@@ -1162,6 +1156,8 @@ local function trade_entry_to_raw(trade_entry)
 					evasion = val
 				elseif name == "Energy Shield" then
 					es = val
+				elseif name == "Ward" then
+					ward = val
 				elseif name == "Quality" then
 					quality = tostring(val):sub(2, -2)
 				elseif name == "Spirit" then
@@ -1189,16 +1185,39 @@ local function trade_entry_to_raw(trade_entry)
 	if armour then t_insert(raw_lines, "Armour: " .. tostring(armour)) end
 	if evasion then t_insert(raw_lines, "Evasion: " .. tostring(evasion)) end
 	if es then t_insert(raw_lines, "Energy Shield: " .. tostring(es)) end
+	if ward then t_insert(raw_lines, "Ward: " .. tostring(ward)) end
 	if item.ilvl then t_insert(raw_lines, "Item Level: " .. tostring(item.ilvl)) end
 	if quality and quality ~= "" then t_insert(raw_lines, "Quality: " .. tostring(quality)) end
 
+	-- PoE1 API sockets: { group = n, sColour = "R"|"G"|"B"|"W"|"A"|"DV" }; same group = linked ("R-G B").
 	if type(item.sockets) == "table" and #item.sockets > 0 then
-		local parts = {}
-		for _ = 1, #item.sockets do
-			t_insert(parts, "S")
+		local text, prev_group = "", nil
+		for index, sock in ipairs(item.sockets) do
+			local colour = type(sock) == "table" and sock.sColour or nil
+			if type(colour) ~= "string" or colour == "" or colour == "DV" then colour = "S" end
+			if index > 1 then
+				text = text .. ((type(sock) == "table" and sock.group ~= nil and sock.group == prev_group) and "-" or " ")
+			end
+			text = text .. colour
+			prev_group = type(sock) == "table" and sock.group or nil
 		end
-		t_insert(raw_lines, "Sockets: " .. table.concat(parts, " "))
+		t_insert(raw_lines, "Sockets: " .. text)
 	end
+
+	-- PoE1 influences and item flags, in the clipboard wording PoB's ParseRaw understands.
+	local INFLUENCE_LINES = {
+		shaper = "Shaper Item", elder = "Elder Item", crusader = "Crusader Item",
+		redeemer = "Redeemer Item", hunter = "Hunter Item", warlord = "Warlord Item",
+	}
+	for _, key in ipairs({ "shaper", "elder", "crusader", "redeemer", "hunter", "warlord" }) do
+		if type(item.influences) == "table" and item.influences[key] then
+			t_insert(raw_lines, INFLUENCE_LINES[key])
+		end
+	end
+	if item.searing then t_insert(raw_lines, "Searing Exarch Item") end
+	if item.tangled then t_insert(raw_lines, "Eater of Worlds Item") end
+	if item.synthesised then t_insert(raw_lines, "Synthesised Item") end
+	if item.fractured then t_insert(raw_lines, "Fractured Item") end
 
 	if type(item.requirements) == "table" then
 		for _, req in ipairs(item.requirements) do
@@ -1220,14 +1239,10 @@ local function trade_entry_to_raw(trade_entry)
 	append_mod_entries(raw_lines, rune_mods, "{enchant}{rune}")
 	append_mod_entries(raw_lines, implicit_mods, "")
 
-	-- Support both PoE2 nested flags inside explicitMods and separate arrays if returned
-	if type(item.explicitMods) == "table" and #item.explicitMods > 0 then
-		append_mod_entries(raw_lines, item.explicitMods, "")
-	else
-		append_mod_entries(raw_lines, item.fracturedMods, "{fractured}")
-		append_mod_entries(raw_lines, item.desecratedMods, "{desecrated}")
-		append_mod_entries(raw_lines, item.craftedMods, "{crafted}")
-	end
+	-- PoE1 API keeps fractured/crafted mods in their own arrays, beside explicitMods.
+	append_mod_entries(raw_lines, item.fracturedMods, "{fractured}")
+	append_mod_entries(raw_lines, item.explicitMods, "")
+	append_mod_entries(raw_lines, item.craftedMods, "{crafted}")
 
 	if item.mirrored then t_insert(raw_lines, "Mirrored") end
 	if item.doubleCorrupted then
@@ -1593,9 +1608,9 @@ end
 
 function M.parse_url(params)
 	local url = tostring(params.url or ""):gsub("^%s+", ""):gsub("%s+$", "")
-	local subpath = url:match("https?://[^/]+/trade2/search/(.+)$")
+	local subpath = url:match("https?://[^/]+/trade/search/(.+)$")
 	if not subpath then
-		error({ code = "INVALID_URL", message = "Invalid PoE2 trade search URL." })
+		error({ code = "INVALID_URL", message = "Invalid PoE trade search URL." })
 	end
 	local path_only, query_part = subpath:match("^([^?]+)%?(.*)$")
 	if not path_only then
@@ -1610,13 +1625,13 @@ function M.parse_url(params)
 	local q_param = query_part and query_part:match("q=([^&]+)")
 	if q_param then
 		if #paths < 1 or #paths > 2 then
-			error({ code = "INVALID_URL", message = "Invalid PoE2 trade search URL path." })
+			error({ code = "INVALID_URL", message = "Invalid PoE trade search URL path." })
 		end
 		league = paths[#paths]
 		json_str = url_decode_str(q_param)
 	else
 		if #paths < 2 or #paths > 3 then
-			error({ code = "INVALID_URL", message = "Invalid PoE2 trade search URL path." })
+			error({ code = "INVALID_URL", message = "Invalid PoE trade search URL path." })
 		end
 		league = paths[#paths - 1]
 		local query_id = paths[#paths]

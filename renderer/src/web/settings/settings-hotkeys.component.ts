@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, computed } from '@angular/c
 import { LogWatcherService } from '../background/log-watcher.service';
 import { IconComponent } from '../ui/icon.component';
 import { HotkeyFieldComponent, type HotkeyName } from '../ui/hotkey-field.component';
+import { VISIBLE_HOTKEYS } from '../background/features';
 import { TPipe } from '../i18n/i18n';
 import { SettingsState } from './settings.state';
 
@@ -17,12 +18,15 @@ export class SettingsHotkeysComponent {
   protected readonly state = inject(SettingsState);
   protected readonly log = inject(LogWatcherService);
 
-  protected readonly hotkeyGroups: { id: string; keys: HotkeyName[] }[] = [
+  // PoE1 fork: only the keys of enabled features; empty groups are dropped.
+  protected readonly hotkeyGroups: { id: string; keys: HotkeyName[] }[] = ([
     { id: 'campaign', keys: ['next', 'prev', 'pause', 'toggleHud'] },
     { id: 'game', keys: ['omnikey', 'zoneLayouts', 'passiveTree', 'stashPrices', 'runeshape', 'pobCompare', 'priceLocked', 'priceCheck', 'regexMenu', 'macroMenu', 'hideout'] },
     // Read only while an overlay is open with the mouse over it (the game still gets them).
     { id: 'overlay', keys: ['gemSetPrev', 'gemSetNext', 'treePrev', 'treeNext', 'treeZoomIn', 'treeZoomOut', 'treeUp', 'treeDown', 'treeLeft', 'treeRight'] },
-  ];
+  ] as { id: string; keys: HotkeyName[] }[])
+    .map((g) => ({ ...g, keys: g.keys.filter((k) => VISIBLE_HOTKEYS.has(k)) }))
+    .filter((g) => g.keys.length);
 
   protected readonly singleKeys = new Set<HotkeyName>(['gemSetPrev', 'gemSetNext', 'treePrev', 'treeNext', 'treeZoomIn', 'treeZoomOut', 'treeUp', 'treeDown', 'treeLeft', 'treeRight']);
 

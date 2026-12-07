@@ -4,6 +4,7 @@ import { IconsService } from '../../background/icons.service';
 import { TPipe } from '../../i18n/i18n';
 import { GameTextService } from '../game-text.service';
 import { PriceCheckState } from '../price-check.state';
+import { PriceDataService } from '../trade/price-data.service';
 import { PriceService } from '../trade/price.service';
 import type { StatFilter } from './interfaces';
 import { NumFieldComponent } from './num-field.component';
@@ -22,6 +23,7 @@ export class StatListComponent {
   protected game = inject(GameTextService);
   private cfg = inject(ConfigService);
   private icons = inject(IconsService);
+  private priceData = inject(PriceDataService);
 
   protected readonly stats = computed(() => {
     const all = this.state.plan()?.stats ?? [];
@@ -80,7 +82,8 @@ export class StatListComponent {
       const o = a.oils[i];
       const v = prices[o?.id ?? ''];
       sum = sum !== null && v !== undefined ? sum + v : null;
-      return { name: o ? (pt ? o.pt : o.en) : '', icon: o?.icon ?? '' };
+      // PoE1 data has no icon: the trade site's static list has one for each oil.
+      return { name: o ? (pt ? o.pt : o.en) : '', icon: o?.icon || (o ? (this.priceData.currency(o.en)?.image ?? '') : '') };
     });
     return { oils, div: sum };
   }

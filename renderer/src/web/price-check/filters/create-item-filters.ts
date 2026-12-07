@@ -1,5 +1,5 @@
 import type { PricePlan } from './interfaces';
-import { CLASS_TO_CATEGORY, augCategoryOf, baseRuneSockets } from './item-classes';
+import { augCategoryOf, categoryOf, maxSockets } from './item-classes';
 import { nf } from './util';
 import type { ParsedItem } from '../../../parser/item-parser';
 import type { PriceDataService } from '../trade/price-data.service';
@@ -7,21 +7,25 @@ import type { PriceDataService } from '../trade/price-data.service';
 export function createBasePlan(item: ParsedItem): PricePlan {
   const rarity = item.rarity;
   const cls = item.itemClass.replace(/s$/, '');
-  const socketCount = (item.sockets?.match(/S/g) ?? []).length;
+  // PoE1: "R-G-B B" -> socketCount/links from the parser.
+  const socketCount = item.socketCount ?? 0;
+  const links = item.links ?? 0;
+  // Base name without "Synthesised " (the trade site knows the plain base, with a synthesised filter).
+  const baseName = (item.base || '').replace(/^Synthesised /, '') || null;
   const base: PricePlan = {
     mode: 'search',
     title: item.name || item.base,
     // A normal item's name is already its base: no second line repeating it.
-    subtitle: item.name && item.base && item.base !== item.name ? item.base : '',
+    subtitle: item.name && baseName && baseName !== item.name ? baseName : '',
     rarity,
-    category: CLASS_TO_CATEGORY[item.itemClass] ?? null,
+    category: categoryOf(item.itemClass, baseName ?? ''),
     categoryLabel: cls,
     isWaystone: false,
     canToggleBase: false,
     fixedLabel: '',
     unique: null,
     gem: null,
-    baseType: item.base || null,
+    baseType: baseName,
     bulk: null,
     filters: {
       byBase: false,
@@ -30,8 +34,9 @@ export function createBasePlan(item: ParsedItem): PricePlan {
       quality: nf(item.quality),
       gemLevel: nf(null),
       tier: nf(null),
-      // On if the item has more sockets than normal for the class, or is corrupted (can no longer change).
-      sockets: nf(socketCount || null, socketCount > baseRuneSockets(item.itemClass) || (item.corrupted && socketCount > 0)),
+      // 6 sockets: worth a Jeweller's (shown, off unless all 6). Links: on from 5 (5L and 6L carry the price).
+      sockets: nf(socketCount >= 6 ? socketCount : null, socketCount >= 6 && maxSockets(item.itemClass) >= 6 && links < 5),
+      links: nf(links >= 5 ? links : null, links >= 5),
       gemSockets: nf(null),
       reqLevel: { enabled: false, min: null, max: item.levelReq ?? null },
       corrupted: 'any',
@@ -40,11 +45,13 @@ export function createBasePlan(item: ParsedItem): PricePlan {
       sanctified: 'any',
       foil: 'any',
       noFractured: false,
+      synthesised: item.synthesised ? 'yes' : 'any',
+      fracturedItem: 'any',
       listed: '',
       currency: '',
     },
     stats: [],
-    sockets: { total: socketCount, empty: Math.max(0, socketCount - item.mods.filter((m) => m.kind === 'rune').length) },
+    sockets: { total: socketCount, empty: 0 },
     augCategory: augCategoryOf(item.itemClass),
     candidates: [],
     simQuality: null,
@@ -62,8 +69,9 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
   const prop = (label: string) => item.properties.find((p) => p.label === label)?.value;
 
   const isUnique = rarity === 'Unique';
-  const isWaystone = base.category === 'map.waystone';
-  const tier = Number(/(\d+)/.exec(prop('Waystone Tier') ?? '')?.[1]) || null;
+  // PoE1 maps take the place of PoE2 waystones (same flow: the tier sets the price, mods stay hidden).
+  const isWaystone = base.category === 'map';
+  const tier = Number(/(\d+)/.exec(prop('Map Tier') ?? '')?.[1]) || null;
   const plan: PricePlan = { ...base };
   if (item.unidentified) {
     plan.filters.byBase = true;
@@ -77,13 +85,18 @@ export function createItemPlan(item: ParsedItem, data: PriceDataService, base: P
   }
   if (isWaystone) {
     plan.isWaystone = true;
-    plan.title = tier ? `Waystone (Tier ${tier})` : 'Waystone';
+    // A PoE1 map has its own name (e.g. "Strand Map"): searched by type plus tier.
+    const mapName = item.rarity === 'Unique' ? item.base : (item.base || item.name).replace(/^(Blighted |Blight-ravaged )/, '');
+    plan.title = tier ? `${item.rarity === 'Unique' ? item.name : mapName} (Tier ${tier})` : item.name || mapName;
     plan.subtitle = '';
     plan.fixedLabel = `${plan.categoryLabel}`;
+    if (item.rarity !== 'Unique' && mapName && data.hasType(mapName)) {
+      plan.baseType = mapName;
+      plan.filters.byBase = true;
+    }
   }
   if (isWaystone && tier) {
     plan.filters.tier = { enabled: true, min: tier, max: tier };
-    plan.filters.byBase = false;
     plan.filters.mirrored = 'any';
     plan.filters.sanctified = 'any';
   }

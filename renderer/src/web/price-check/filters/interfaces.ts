@@ -79,6 +79,8 @@ export interface ItemFilterState {
   gemLevel: NumFilter;
   tier: NumFilter;
   sockets: NumFilter;
+  // PoE1: largest linked group (socket_filters.links).
+  links: NumFilter;
   gemSockets: NumFilter;
   // Only the maximum counts.
   reqLevel: NumFilter;
@@ -88,6 +90,9 @@ export interface ItemFilterState {
   sanctified: 'any' | 'yes' | 'no';
   foil: 'any' | 'yes';
   noFractured: boolean;
+  // PoE1 item flags (misc_filters).
+  synthesised: 'any' | 'yes';
+  fracturedItem: 'any' | 'yes';
   listed: ListedOption;
   currency: string;
 }
@@ -112,6 +117,8 @@ export interface PricePlan {
   foilItem?: boolean;
   gem: string | null;
   baseType: string | null;
+  // PoE1: `type` as the trade site wants it for `gem` / `baseType` (transfigured gems and maps carry a discriminator).
+  typeQuery?: string | { option: string; discriminator: string };
   bulk: { id: string; text: string; image: string; group: string; stack: number } | null;
   filters: ItemFilterState;
   stats: StatFilter[];

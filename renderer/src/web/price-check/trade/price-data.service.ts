@@ -34,8 +34,11 @@ interface RawStatGroup {
   entries: RawStat[];
 }
 interface RawItemGroup {
-  entries: { name?: string; type?: string; flags?: { unique?: boolean } }[];
+  // PoE1: `text` is the shown name and `disc` the discriminator (transfigured gems "alt_x", map series...).
+  entries: { name?: string; type?: string; text?: string; disc?: string; flags?: { unique?: boolean } }[];
 }
+
+export type TradeTypeQuery = string | { option: string; discriminator: string };
 interface RawStaticGroup {
   id: string;
   label: string | null;
@@ -50,20 +53,7 @@ export interface StaticEntry {
   group: string;
 }
 
-// Same for the item and the site.
-export function normalizeStat(text: string): { key: string; values: number[] } {
-  const values: number[] = [];
-  const t = text
-    .replace(/[+-]?\d+(?:\.\d+)?/g, (m) => {
-      values.push(parseFloat(m));
-      return '#';
-    })
-    .replace(/\+#/g, '#')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
-  return { key: t, values };
-}
+export { normalizeStat } from './stat-text';
 
 function normalizeTrade(text: string): string {
   return text.replace(/\+#/g, '#').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -79,6 +69,8 @@ export class PriceDataService {
   private optionStats: OptionStat[] = [];
   private uniqueByBase = new Map<string, string[]>();
   private baseTypes = new Set<string>();
+  // Shown name (lower case) -> trade type and discriminators; a plain entry (no disc) is remembered as "".
+  private typeByText = new Map<string, { type: string; discs: string[] }>();
   private augmentList: Promise<Augment[]> | null = null;
   private anointData: Promise<AnointData> | undefined;
   private loading: Promise<string | null> | null = null;
@@ -115,6 +107,13 @@ export class PriceDataService {
     for (const g of r.data.items as RawItemGroup[]) {
       for (const e of g.entries ?? []) {
         if (e.type) this.baseTypes.add(e.type.toLowerCase());
+        if (e.type && !e.flags?.unique) {
+          const shown = (e.text || e.type).toLowerCase();
+          this.baseTypes.add(shown);
+          const t = this.typeByText.get(shown) ?? { type: e.type, discs: [] };
+          t.discs.push(e.disc ?? '');
+          this.typeByText.set(shown, t);
+        }
         if (!e.flags?.unique || !e.name || !e.type) continue;
         const k = e.type.toLowerCase();
         const list = this.uniqueByBase.get(k) ?? [];
@@ -165,6 +164,14 @@ export class PriceDataService {
       if (hit !== undefined) return { id: o.id, type: o.type, option: hit };
     }
     return null;
+  }
+
+  // What the trade query needs for `type`: plain text, or {option, discriminator} for transfigured gems and map series.
+  tradeType(name: string): TradeTypeQuery {
+    const t = this.typeByText.get(name.toLowerCase());
+    if (!t || t.discs.includes('')) return t?.type ?? name;
+    // Several series of the same map: the last one listed is the current one.
+    return { option: t.type, discriminator: t.discs[t.discs.length - 1] };
   }
 
   hasType(base: string): boolean {
