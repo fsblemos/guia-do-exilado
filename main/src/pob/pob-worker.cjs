@@ -81,7 +81,7 @@ class PobWorker {
       const { utilityProcess } = require('electron');
       return utilityProcess.fork(hostScript, [], {
         stdio: 'pipe',
-        serviceName: 'PoB2 Lua Host',
+        serviceName: 'PoB Lua Host',
       });
     }
     return fork(hostScript, [], {
@@ -129,7 +129,7 @@ class PobWorker {
         if (this.proc !== child) return;
         this.proc = null;
         this._alive = false;
-        this._rejectAll('WORKER_UNHEALTHY', `Failed to start PoB2 host: ${msg}`);
+        this._rejectAll('WORKER_UNHEALTHY', `Failed to start PoB host: ${msg}`);
         this._emitStatus('error', msg);
       });
 
@@ -141,7 +141,7 @@ class PobWorker {
         this._alive = false;
         if (!expected) {
           const tail = this.stderrTail.slice(-5).join(' | ');
-          const msg = `PoB2 host exited unexpectedly (code=${code}, signal=${signal || 'none'})${tail ? ': ' + tail : ''}`;
+          const msg = `PoB host exited unexpectedly (code=${code}, signal=${signal || 'none'})${tail ? ': ' + tail : ''}`;
           this.log('pob-worker exit', { code, signal, tail });
           this._rejectAll('WORKER_UNHEALTHY', msg);
           this._emitStatus('error', msg);
@@ -167,7 +167,7 @@ class PobWorker {
       const errObj = msg.error || {};
       entry.resolve({
         ok: false,
-        error: String(errObj.message || 'Unknown error in PoB2 engine.'),
+        error: String(errObj.message || 'Unknown error in PoB engine.'),
         code: String(errObj.code || 'SIDECAR_ERROR'),
         details: errObj.details ?? null,
       });
@@ -226,7 +226,7 @@ class PobWorker {
       const reply = await new Promise((resolve) => {
         const timer = setTimeout(() => {
           this.pending.delete(id);
-          const msg = `Timeout (${Math.round(effectiveTimeout / 1000)}s) waiting for PoB2 host response to '${method}'.`;
+          const msg = `Timeout (${Math.round(effectiveTimeout / 1000)}s) waiting for PoB host response to '${method}'.`;
           this.log('pob-worker timeout', { method, timeoutMs: effectiveTimeout });
           this._killProc();
           this._rejectAll('WORKER_UNHEALTHY', msg);
@@ -240,7 +240,7 @@ class PobWorker {
         } catch (err) {
           clearTimeout(timer);
           this.pending.delete(id);
-          const msg = `Failed to send '${method}' to PoB2 host: ${String(err?.message || err)}`;
+          const msg = `Failed to send '${method}' to PoB host: ${String(err?.message || err)}`;
           this._killProc();
           this._emitStatus('error', msg);
           resolve({ ok: false, error: msg, code: 'WORKER_UNHEALTHY', details: null });

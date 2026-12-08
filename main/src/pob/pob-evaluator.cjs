@@ -426,7 +426,7 @@ function compatibleSlotsFor(host, parsed, itemRaw) {
   }
   throw new PobError(
     'ITEM_UNSUPPORTED',
-    `No compatible PoB2 equipment or jewel slot found for '${parsed?.display_name || parsed?.category || 'item'}'.`,
+    `No compatible PoB equipment or jewel slot found for '${parsed?.display_name || parsed?.category || 'item'}'.`,
     { category: parsed?.category || '', item: parsed?.item || null },
   );
 }

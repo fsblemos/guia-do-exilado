@@ -114,14 +114,14 @@ function trimTree(tree, version) {
   };
 }
 
-const MISSING = () => fail('POB2_MISSING', 'Path of Building 2 not found.');
+const MISSING = () => fail('POB2_MISSING', 'Path of Building not found.');
 
 /** `version` e.g. '0_5'; missing or unknown = newest. */
 function treeJson(pobPath, version) {
   const program = programFolder(pobPath);
   if (!program) return MISSING();
   const versions = treeVersions(program);
-  if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building 2.');
+  if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building.');
   const v = versions.includes(String(version || '')) ? String(version) : versions[0];
   const key = `${program}|tree|${v}`;
   try {
@@ -137,7 +137,7 @@ function anointRecipes(pobPath) {
   const program = programFolder(pobPath);
   if (!program) return MISSING();
   const versions = treeVersions(program);
-  if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building 2.');
+  if (!versions.length) return fail('POB2_NO_TREE', 'No passive tree data in Path of Building.');
   const v = versions[0];
   const key = `${program}|anoints|${v}`;
   try {

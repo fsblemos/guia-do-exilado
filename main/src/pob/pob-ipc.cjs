@@ -194,22 +194,22 @@ function profileFor(profileId) {
 /** Only reads the file of a profile the player added, never a path sent by the page. */
 async function buildData(profileId) {
   const profile = profileFor(profileId);
-  if (!profile) return { ok: false, code: 'NO_BUILD', error: tr('Nenhuma build do Path of Building 2 foi adicionada.', 'No Path of Building 2 build was added.') };
+  if (!profile) return { ok: false, code: 'NO_BUILD', error: tr('Nenhuma build do Path of Building foi adicionada.', 'No Path of Building build was added.') };
   try {
     const st = await fs.promises.stat(profile.xmlPath);
     if (st.size > MAX_BUILD_BYTES) throw new Error('build file too large');
     const xml = await fs.promises.readFile(profile.xmlPath, 'utf8');
-    if (!isPobXml(xml)) return { ok: false, code: 'INVALID_XML', error: tr('O arquivo da build não é do Path of Building 2.', 'The build file is not a Path of Building 2 file.') };
+    if (!isPobXml(xml)) return { ok: false, code: 'INVALID_XML', error: tr('O arquivo da build não é do Path of Building.', 'The build file is not a Path of Building file.') };
     return { ok: true, data: { profileId: profile.id, name: profile.name || '', ...parseBuildData(xml) } };
   } catch (err) {
-    dlog('build do PoB2: leitura falhou', { code: err?.code || 'erro' });
+    dlog('build do PoB: leitura falhou', { code: err?.code || 'erro' });
     return { ok: false, code: 'READ_FAILED', error: tr('Não foi possível ler o arquivo da build.', 'Could not read the build file.') };
   }
 }
 
 function pob2Reply(res) {
   if (res.ok || res.code !== 'POB2_MISSING') return res;
-  return { ...res, error: tr('Esta função precisa do Path of Building 2 instalado no computador.', 'This feature needs Path of Building 2 installed on this computer.') };
+  return { ...res, error: tr('Esta função precisa do Path of Building instalado no computador.', 'This feature needs Path of Building installed on this computer.') };
 }
 
 function registerPob2Ipc() {
@@ -232,8 +232,8 @@ function registerPobIpc() {
   });
   ipcMain.handle('pob:pick-xml', async () => {
     const res = await dialog.showOpenDialog(shared.mainWin, {
-      title: tr('Selecione a build (.xml) do Path of Building 2', 'Select the Path of Building 2 build (.xml)'),
-      filters: [{ name: tr('Build PoB2 (XML)', 'PoB2 Build (XML)'), extensions: ['xml'] }],
+      title: tr('Selecione a build (.xml) do Path of Building', 'Select the Path of Building build (.xml)'),
+      filters: [{ name: tr('Build PoB (XML)', 'PoB Build (XML)'), extensions: ['xml'] }],
       properties: ['openFile'],
     });
     return res.canceled ? null : res.filePaths[0];

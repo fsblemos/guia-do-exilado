@@ -107,7 +107,7 @@ function parseAndExtractBuildMeta(xmlText) {
   const targetVersion = readAttr('targetVersion');
   const displayClass = ascendancy && ascendancy.toLowerCase() !== 'none' ? ascendancy : className;
   const parts = [displayClass, level ? `Lv ${level}` : ''].filter(Boolean);
-  const suggestedName = parts.length ? parts.join(' · ') : 'Imported PoB2 Build';
+  const suggestedName = parts.length ? parts.join(' · ') : 'Imported PoB Build';
 
   return {
     xmlBytes: Buffer.from(stripped, 'utf8'),

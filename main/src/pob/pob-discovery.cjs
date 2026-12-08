@@ -226,7 +226,7 @@ function validatePobPath(rawPath) {
     ['Launch.lua', path.join(resolved.programPath, 'Launch.lua'), isFile],
     ['Modules/Main.lua', path.join(resolved.programPath, 'Modules', 'Main.lua'), isFile],
     ['Modules/Build.lua', path.join(resolved.programPath, 'Modules', 'Build.lua'), isFile],
-    ['Data/ModItem.lua', path.join(resolved.programPath, 'Data', 'ModItem.lua'), isFile],
+    ['Data/ModItemExclusive.lua', path.join(resolved.programPath, 'Data', 'ModItemExclusive.lua'), isFile],
     ['lua51.dll', resolved.luaDll, isFile],
     ['lua/xml.lua', path.join(resolved.luaModulesPath, 'xml.lua'), isFile],
   ];
