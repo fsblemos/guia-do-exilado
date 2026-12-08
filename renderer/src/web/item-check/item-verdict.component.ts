@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, computed, inject } from '@an
 import type { MapInfo } from '../../parser/map-parser';
 import { ConfigService } from '../background/config.service';
 import { DataService } from '../background/data.service';
+import { GAME } from '../background/game';
 import { IconsService } from '../background/icons.service';
 import { I18n, TPipe } from '../i18n/i18n';
 import { skullsOf } from '../map-check/map-info.service';
@@ -18,8 +19,13 @@ const STAT_TILES: [prop: string, term: string][] = [
   ['Monster Rarity', 'stat.rares'],
   ['Monster Pack Size', 'stat.pack'],
   ['Pack Size', 'stat.pack'],
+  // PoE1 map properties.
+  ['More Currency', 'stat.moreCurrency'],
+  ['More Maps', 'stat.moreMaps'],
+  ['More Scarabs', 'stat.moreScarabs'],
+  ['More Divination Cards', 'stat.moreCards'],
 ];
-const MAX_TILES = 4;
+const MAX_TILES = GAME === 'poe1' ? 5 : 4;
 const SKULL_SLOTS = [1, 2, 3];
 
 const STATE_CHIPS: { key: 'corrupted' | 'sanctified'; icon: string }[] = [
@@ -50,6 +56,7 @@ export class ItemVerdictComponent {
   }
 
   protected wayName(): string {
+    if (GAME === 'poe1') return this.data.term('map');
     return this.data.gameName('Waystone', 'items');
   }
 

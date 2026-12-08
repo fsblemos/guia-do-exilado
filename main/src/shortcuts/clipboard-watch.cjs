@@ -5,6 +5,7 @@ const shared = require('../app/shared.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { looksLikeItem } = require('../app/item-text.cjs');
 const { routeItem } = require('../app/item-route.cjs');
+const { featureOn } = require('../app/features.cjs');
 const compareWindow = require('../windowing/compare-window.cjs');
 const itemWindow = require('../windowing/item-window.cjs');
 const overlays = require('../windowing/overlays.cjs');
@@ -82,6 +83,13 @@ function ctrlPressedRecently() {
   return Date.now() - ctrlSeenAt <= CTRL_RECENT_MS;
 }
 
+// PoE1 fork: the item popup is only the map check, and only from the omnikey. Its advanced copy keeps the
+// mods without numbers ("cannot Regenerate"), which a plain Ctrl+C copy loses.
+function itemPopupWanted(text) {
+  if (Date.now() >= shared.forceShowUntil && !process.env.GDE_SNAPSHOT_DIR) return false;
+  return /^Item Class: Maps\s*$/m.test(text);
+}
+
 let clipBusy = false;
 
 async function clipboardTick() {
@@ -154,7 +162,7 @@ async function clipboardTickInner() {
           return;
         }
         if (routeToFeature(text)) return;
-        if (shared.config?.itemInfo?.enabled !== false) {
+        if (featureOn('itemInfo') && shared.config?.itemInfo?.enabled !== false && itemPopupWanted(text)) {
           itemWindow.showItem(text);
           return;
         }

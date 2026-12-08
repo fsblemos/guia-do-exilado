@@ -1,4 +1,6 @@
 import { CURRENT_WAYSTONE_MODS, MAP_PROP_MODS } from '../map-check/map-mods-pt';
+import { POE1_MAP_PROP_MODS } from '../map-check/map-mods-poe1';
+import { GAME } from './game';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { ConfigService } from './config.service';
 import { GAME_TERMS } from './game-terms';
@@ -87,7 +89,7 @@ export class DataService {
     const [areas, guide, mapMods] = await Promise.all([
       fetch('data/areas.json').then((r) => r.json()),
       fetch('data/guide.json').then((r) => r.json()),
-      fetch('data/map-mods.json').then((r) => r.json()),
+      fetch(GAME === 'poe1' ? 'data/map-mods-poe1.json' : 'data/map-mods.json').then((r) => r.json()),
     ]);
     try {
       const n = await fetch('data/names-pt.json').then((r) => r.json());
@@ -95,9 +97,11 @@ export class DataService {
     } catch {
       /* no translation: stays in English */
     }
+    // PoE1: every mod in the file rolls on current maps.
+    const propMods = GAME === 'poe1' ? POE1_MAP_PROP_MODS : MAP_PROP_MODS;
     this.mapMods.set([
-      ...MAP_PROP_MODS.map((p) => ({ id: p.id, type: 'props' as const, patterns: [], prop: p.key })),
-      ...(mapMods.mods as MapModDef[]).map((m) => ({ ...m, legacy: m.id !== '000' && !CURRENT_WAYSTONE_MODS.has(m.id) })),
+      ...propMods.map((p) => ({ id: p.id, type: 'props' as const, patterns: [], prop: p.key })),
+      ...(mapMods.mods as MapModDef[]).map((m) => ({ ...m, legacy: GAME !== 'poe1' && m.id !== '000' && !CURRENT_WAYSTONE_MODS.has(m.id) })),
     ]);
     try {
       const art = await fetch('data/item-icons.json').then((r) => r.json());

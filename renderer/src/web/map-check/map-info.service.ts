@@ -4,10 +4,17 @@ import { DataService } from '../background/data.service';
 import { I18n } from '../i18n/i18n';
 import type { ParsedItem } from '../../parser/item-parser';
 import { MapInfo, parseMap } from '../../parser/map-parser';
-import { MAP_MOD_DEFAULT_RANKS, MAP_MOD_LABELS, MAP_PROP_MODS } from './map-mods-pt';
+import { GAME } from '../background/game';
+import { MAP_MOD_DEFAULT_RANKS, MAP_MOD_LABELS, MAP_PROP_MODS as POE2_PROP_MODS } from './map-mods-pt';
+import { POE1_MAP_MOD_DEFAULT_RANKS, POE1_MAP_MOD_LABELS, POE1_MAP_PROP_MODS } from './map-mods-poe1';
 import { FindMode, MAP_PROPS, MapSearch, atLeastNum, buildMapSearch, buildMapTokens } from './map-regex';
 
 const RANK_COUNT = 5;
+
+const POE1 = GAME === 'poe1';
+const MOD_LABELS = POE1 ? POE1_MAP_MOD_LABELS : MAP_MOD_LABELS;
+const DEFAULT_RANKS = POE1 ? POE1_MAP_MOD_DEFAULT_RANKS : MAP_MOD_DEFAULT_RANKS;
+const MAP_PROP_MODS = POE1 ? POE1_MAP_PROP_MODS : POE2_PROP_MODS;
 
 // 0 = none, 1 = caution (rating 2), 2 = dangerous (3), 3 = avoid (4); rating 1 (easy) counts as none.
 export function skullsOf(rank: number): number {
@@ -30,14 +37,16 @@ export class MapInfoService {
     if (this.data.namesMode() === 'en') {
       const def = this.data.mapMods().find((m) => m.id === id);
       if (def?.prop) return MAP_PROPS.find((p) => p.key === def.prop)?.label ?? id;
-      return def?.patterns[0]?.join(' / ') ?? (id === '000' ? 'Unknown modifiers' : id);
+      const text = def?.patterns[0]?.join(' / ');
+      // The PoE1 patterns are lower case.
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : id === '000' ? 'Unknown modifiers' : id;
     }
-    return MAP_MOD_LABELS[id] ?? id;
+    return MOD_LABELS[id] ?? id;
   }
 
   rank(id: string): number {
     const custom = this.cfg.config().mapInfo.ranks[id];
-    return custom ?? MAP_MOD_DEFAULT_RANKS[id] ?? 0;
+    return custom ?? DEFAULT_RANKS[id] ?? 0;
   }
 
   isHidden(id: string): boolean {
@@ -322,7 +331,9 @@ export class MapInfoService {
   }
 
   isMap(item: ParsedItem | null): boolean {
-    return !!item && (/waystone/i.test(item.itemClass) || /waystone/i.test(item.base));
+    if (!item) return false;
+    if (POE1) return /^maps$/i.test(item.itemClass);
+    return /waystone/i.test(item.itemClass) || /waystone/i.test(item.base);
   }
 
   parse(item: ParsedItem): MapInfo {

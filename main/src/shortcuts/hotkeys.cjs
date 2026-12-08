@@ -124,7 +124,7 @@ function registerHotkeys() {
   const omnikey = hk.omnikey ?? 'Capslock';
   if (featureOn('itemInfo') && omnikey && shared.config?.itemInfo?.omnikey !== false) {
     const ok = bindFn(omnikey, () => {
-      // One player key = one Ctrl+Alt+C, only with PoE2 in front.
+      // One player key = one Ctrl+Alt+C, only with the game in front.
       const fg = foregroundInfo();
       dlog('omnikey', { poeFocused: fg.poeFocused, cls: fg.className });
       if (!fg.poeFocused) return;

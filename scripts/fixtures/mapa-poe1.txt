@@ -1,0 +1,34 @@
+Item Class: Maps
+Rarity: Rare
+Grim Halls
+Cemetery Map
+--------
+Map Tier: 16
+Item Quantity: +87% (augmented)
+Item Rarity: +52% (augmented)
+Monster Pack Size: +33% (augmented)
+More Currency: +40% (augmented)
+More Maps: +45% (augmented)
+More Scarabs: +30% (augmented)
+Quality: +20% (augmented)
+--------
+Item Level: 83
+--------
+{ Prefix Modifier "Abhorrent" (Tier: 1) — Damage }
+Area is inhabited by Abominations
+{ Prefix Modifier "Fecund" (Tier: 1) — Life }
+39(30-39)% more Monster Life
+{ Prefix Modifier "Thorned" }
+Rare Monsters have Elemental Thorns reflecting Elemental Damage
+{ Prefix Modifier "Savage" (Tier: 1) — Damage, Critical }
+Monsters have 360(320-380)% increased Critical Strike Chance
++45(41-45)% to Monster Critical Strike Multiplier
+{ Suffix Modifier "of Smothering" (Tier: 1) — Life, Mana, Defences, Energy Shield }
+Players cannot Regenerate Life, Mana or Energy Shield
+{ Suffix Modifier "of Endurance" }
+Monsters have +1 to maximum Endurance Charges
+Monsters gain an Endurance Charge when hit
+{ Suffix Modifier "of the Unknown" }
+Monsters do something nobody catalogued yet
+--------
+Travel to this Map by using it in a personal Map Device. Maps can only be used once.

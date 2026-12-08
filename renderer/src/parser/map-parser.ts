@@ -1,5 +1,5 @@
 import type { ParsedItem } from './item-parser';
-import { MAP_MOD_LABELS, MapModType } from '../web/map-check/map-mods-pt';
+import { MAP_MOD_LABELS, type MapModType } from '../web/map-check/map-mods-pt';
 
 export interface MapModDef {
   id: string;
@@ -40,6 +40,11 @@ const SUMMARY: Record<string, string> = {
   'Monster Effectiveness': 'força dos monstros',
   'Waystone Drop Chance': 'waystones',
   'Revives Available': 'revives',
+  // PoE1 map properties.
+  'More Currency': 'mais currency',
+  'More Maps': 'mais mapas',
+  'More Scarabs': 'mais scarabs',
+  'More Divination Cards': 'mais cartas',
 };
 
 function normalizeModLine(line: string): string {
@@ -70,7 +75,7 @@ export function parseMap(
   hidden: (id: string) => boolean,
   label: (id: string) => string = (id) => MAP_MOD_LABELS[id] ?? id,
 ): MapInfo {
-  const tierProp = item.properties.find((p) => p.label === 'Waystone Tier');
+  const tierProp = item.properties.find((p) => p.label === 'Waystone Tier' || p.label === 'Map Tier');
   const tierMatch = /Tier (\d+)/.exec(item.base || item.name);
   const info: MapInfo = {
     name: item.name,
@@ -88,28 +93,32 @@ export function parseMap(
     if (mod.kind === 'implicit') continue;
     const lines = mod.lines.map((parts) => parts.map((p) => p.text ?? p.shown ?? '').join(''));
     const norms = lines.map(normalizeModLine);
-    let matched = false;
+    // The pattern covering the most lines wins: a two-line mod is not taken for a one-line mod that shares a line.
+    let best: { def: MapModDef; idx: number[] } | null = null;
     for (const def of defs) {
       for (const pat of def.patterns) {
+        if (best && pat.length <= best.idx.length) continue;
         const idx = pat.map((part) => norms.findIndex((n) => lineMatches(n, part)));
         if (idx.some((i) => i < 0)) continue;
-        const value = idx.map((i) => numbers(lines[i])[0] ?? '').filter(Boolean).join('/');
-        if (!hidden(def.id)) {
-          const prev = found.get(def.id);
-          found.set(def.id, {
-            id: def.id,
-            type: def.type,
-            label: label(def.id),
-            value: prev?.value && value ? prev.value + ' + ' + value : value || prev?.value || '',
-            rank: ranks(def.id),
-          });
-        }
-        matched = true;
-        break;
+        best = { def, idx };
       }
-      if (matched) break;
     }
-    if (!matched && lines.length) info.unknown.push(lines.join(' / '));
+    if (!best) {
+      if (lines.length) info.unknown.push(lines.join(' / '));
+      continue;
+    }
+    const { def, idx } = best;
+    const value = idx.map((i) => numbers(lines[i])[0] ?? '').filter(Boolean).join('/');
+    if (!hidden(def.id)) {
+      const prev = found.get(def.id);
+      found.set(def.id, {
+        id: def.id,
+        type: def.type,
+        label: label(def.id),
+        value: prev?.value && value ? prev.value + ' + ' + value : value || prev?.value || '',
+        rank: ranks(def.id),
+      });
+    }
   }
 
   info.mods = [...found.values()].sort((a, b) => b.rank - a.rank || a.label.localeCompare(b.label));

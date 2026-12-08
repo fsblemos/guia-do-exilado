@@ -1,0 +1,1408 @@
+{
+ "_source": "Padrões de modificadores de mapa do PoE1 derivados do Exile-UI (MIT, (c) 2022 Lailloken), data/english/map-info.txt. Heist e Expedition ficaram de fora.",
+ "mods": [
+  {
+   "id": "000",
+   "type": "area",
+   "patterns": []
+  },
+  {
+   "id": "m001",
+   "type": "monsters",
+   "patterns": [
+    [
+     "Rare Monsters have Elemental Thorns reflecting Elemental Damage"
+    ]
+   ]
+  },
+  {
+   "id": "m002",
+   "type": "monsters",
+   "patterns": [
+    [
+     "Rare Monsters have Physical Thorns reflecting Physical Damage"
+    ]
+   ]
+  },
+  {
+   "id": "m003",
+   "type": "player",
+   "patterns": [
+    [
+     "players cannot regenerate life, mana or energy shield"
+    ]
+   ]
+  },
+  {
+   "id": "m004",
+   "type": "player",
+   "patterns": [
+    [
+     "monsters cannot be leeched from"
+    ]
+   ]
+  },
+  {
+   "id": "m005",
+   "type": "player",
+   "patterns": [
+    [
+     "players are cursed with temporal chains"
+    ]
+   ]
+  },
+  {
+   "id": "m006",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # to all maximum resistances"
+    ]
+   ]
+  },
+  {
+   "id": "m007",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less recovery rate of life and energy shield"
+    ]
+   ]
+  },
+  {
+   "id": "m008",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters are hexproof"
+    ]
+   ]
+  },
+  {
+   "id": "m009",
+   "type": "bosses",
+   "patterns": [
+    [
+     "unique bosses are possessed"
+    ]
+   ]
+  },
+  {
+   "id": "m010",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # reduced effect of non-curse auras from skills"
+    ]
+   ]
+  },
+  {
+   "id": "m011",
+   "type": "player",
+   "patterns": [
+    [
+     "players are cursed with enfeeble"
+    ]
+   ]
+  },
+  {
+   "id": "m012",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # increased critical strike chance",
+     "# to monster critical strike multiplier"
+    ]
+   ]
+  },
+  {
+   "id": "m013",
+   "type": "bosses",
+   "patterns": [
+    [
+     "unique boss deals # increased damage",
+     "unique boss has # increased attack and cast speed"
+    ]
+   ]
+  },
+  {
+   "id": "m014",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# increased monster damage"
+    ]
+   ]
+  },
+  {
+   "id": "m015",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters deal # extra physical damage as cold"
+    ]
+   ]
+  },
+  {
+   "id": "m016",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters deal # extra physical damage as fire"
+    ]
+   ]
+  },
+  {
+   "id": "m017",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters deal # extra physical damage as lightning"
+    ]
+   ]
+  },
+  {
+   "id": "m018",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of shocked ground which increase damage taken by #"
+    ]
+   ]
+  },
+  {
+   "id": "m019",
+   "type": "monsters",
+   "patterns": [
+    [
+     "all monster damage from hits always ignites"
+    ]
+   ]
+  },
+  {
+   "id": "m020",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters cannot be stunned"
+    ]
+   ]
+  },
+  {
+   "id": "m021",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# increased monster movement speed",
+     "# increased monster attack speed",
+     "# increased monster cast speed"
+    ]
+   ]
+  },
+  {
+   "id": "m022",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have a # chance to cause elemental ailments on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m023",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters poison on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m024",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters cannot be taunted"
+    ]
+   ]
+  },
+  {
+   "id": "m025",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters' attacks have # chance to impale on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m026",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # increased area of effect"
+    ]
+   ]
+  },
+  {
+   "id": "m027",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of consecrated ground"
+    ]
+   ]
+  },
+  {
+   "id": "m028",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain # of maximum life as extra maximum energy shield"
+    ]
+   ]
+  },
+  {
+   "id": "m029",
+   "type": "bosses",
+   "patterns": [
+    [
+     "unique boss has # increased life",
+     "unique boss has # increased area of effect"
+    ]
+   ]
+  },
+  {
+   "id": "m030",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# more monster life"
+    ]
+   ]
+  },
+  {
+   "id": "m031",
+   "type": "player",
+   "patterns": [
+    [
+     "players cannot inflict exposure"
+    ]
+   ]
+  },
+  {
+   "id": "m032",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# monster physical damage reduction"
+    ]
+   ]
+  },
+  {
+   "id": "m033",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# monster chaos resistance",
+     "# monster elemental resistances"
+    ]
+   ]
+  },
+  {
+   "id": "m034",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# less effect of curses on monsters"
+    ]
+   ]
+  },
+  {
+   "id": "m035",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to suppress spell damage"
+    ]
+   ]
+  },
+  {
+   "id": "m036",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # reduced chance to block"
+    ]
+   ]
+  },
+  {
+   "id": "m037",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less armour"
+    ]
+   ]
+  },
+  {
+   "id": "m038",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # to amount of suppressed spell damage prevented"
+    ]
+   ]
+  },
+  {
+   "id": "m039",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # increased accuracy rating"
+    ]
+   ]
+  },
+  {
+   "id": "m040",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to avoid elemental ailments"
+    ]
+   ]
+  },
+  {
+   "id": "m041",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters take # reduced extra damage from critical strikes"
+    ]
+   ]
+  },
+  {
+   "id": "m042",
+   "type": "monsters",
+   "patterns": [
+    [
+     "slaying enemies close together can attract monsters from beyond this realm"
+    ]
+   ]
+  },
+  {
+   "id": "m043",
+   "type": "player",
+   "patterns": [
+    [
+     "buffs on players expire # faster"
+    ]
+   ]
+  },
+  {
+   "id": "m044",
+   "type": "player",
+   "patterns": [
+    [
+     "players gain # reduced flask charges"
+    ]
+   ]
+  },
+  {
+   "id": "m045",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less area of effect"
+    ]
+   ]
+  },
+  {
+   "id": "m046",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less cooldown recovery rate"
+    ]
+   ]
+  },
+  {
+   "id": "m047",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less accuracy rating"
+    ]
+   ]
+  },
+  {
+   "id": "m048",
+   "type": "player",
+   "patterns": [
+    [
+     "players are cursed with vulnerability"
+    ]
+   ]
+  },
+  {
+   "id": "m049",
+   "type": "player",
+   "patterns": [
+    [
+     "players are cursed with elemental weakness"
+    ]
+   ]
+  },
+  {
+   "id": "m050",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters' skills chain # additional times"
+    ]
+   ]
+  },
+  {
+   "id": "m051",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters fire # additional projectiles"
+    ]
+   ]
+  },
+  {
+   "id": "m052",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have a # chance to avoid poison, impale, and bleeding"
+    ]
+   ]
+  },
+  {
+   "id": "m053",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain an endurance charge on hit"
+    ],
+    [
+     "monsters gain an endurance charge when hit"
+    ]
+   ]
+  },
+  {
+   "id": "m054",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain a frenzy charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m055",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain a power charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m056",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters blind on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m057",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters maim on hit with attacks"
+    ]
+   ]
+  },
+  {
+   "id": "m058",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters hinder on hit with spells"
+    ]
+   ]
+  },
+  {
+   "id": "m059",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters steal power, frenzy and endurance charges on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m060",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of burning ground"
+    ]
+   ]
+  },
+  {
+   "id": "m061",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of chilled ground"
+    ]
+   ]
+  },
+  {
+   "id": "m062",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of desecrated ground"
+    ]
+   ]
+  },
+  {
+   "id": "m063",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area has increased monster variety"
+    ]
+   ]
+  },
+  {
+   "id": "m064",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by undead"
+    ]
+   ]
+  },
+  {
+   "id": "m065",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by sea witches and their spawn"
+    ]
+   ]
+  },
+  {
+   "id": "m066",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by solaris fanatics"
+    ]
+   ]
+  },
+  {
+   "id": "m067",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by skeletons"
+    ]
+   ]
+  },
+  {
+   "id": "m068",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by ranged monsters"
+    ]
+   ]
+  },
+  {
+   "id": "m069",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by lunaris fanatics"
+    ]
+   ]
+  },
+  {
+   "id": "m070",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by cultists of kitava"
+    ]
+   ]
+  },
+  {
+   "id": "m071",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by humanoids"
+    ]
+   ]
+  },
+  {
+   "id": "m072",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by goatmen"
+    ]
+   ]
+  },
+  {
+   "id": "m073",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by ghosts"
+    ]
+   ]
+  },
+  {
+   "id": "m074",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by demons"
+    ]
+   ]
+  },
+  {
+   "id": "m075",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by animals"
+    ]
+   ]
+  },
+  {
+   "id": "m076",
+   "type": "monsters",
+   "patterns": [
+    [
+     "area is inhabited by abominations"
+    ]
+   ]
+  },
+  {
+   "id": "m077",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains many totems"
+    ]
+   ]
+  },
+  {
+   "id": "m078",
+   "type": "area",
+   "patterns": [
+    [
+     "area is inhabited by # additional rogue exiles"
+    ]
+   ]
+  },
+  {
+   "id": "m079",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# increased magic monsters"
+    ]
+   ]
+  },
+  {
+   "id": "m080",
+   "type": "bosses",
+   "patterns": [
+    [
+     "area contains two unique bosses"
+    ]
+   ]
+  },
+  {
+   "id": "m081",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# increased number of rare monsters"
+    ]
+   ]
+  },
+  {
+   "id": "m082",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain # of their physical damage as extra chaos damage"
+    ],
+    [
+     "monsters gain # of their physical damage as extra chaos damage",
+     "monsters inflict withered for # seconds on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m084",
+   "type": "player",
+   "patterns": [
+    [
+     "players in area are delirious"
+    ]
+   ]
+  },
+  {
+   "id": "m085",
+   "type": "bosses",
+   "patterns": [
+    [
+     "maven releases all bosses at once"
+    ]
+   ]
+  },
+  {
+   "id": "m086",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have a # chance ignite, freeze and shock on hit"
+    ],
+    [
+     "monsters have a # chance to ignite, freeze and shock on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m087",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters' action speed cannot be modified to below base value",
+     "monsters' movement speed cannot be modified to below base value"
+    ]
+   ]
+  },
+  {
+   "id": "m088",
+   "type": "area",
+   "patterns": [
+    [
+     "area is inhabited by the vaal",
+     "found items have # chance to drop corrupted in area"
+    ]
+   ]
+  },
+  {
+   "id": "m089",
+   "type": "monsters",
+   "patterns": [
+    [
+     "chance for rare monsters to fracture on death"
+    ]
+   ]
+  },
+  {
+   "id": "m090",
+   "type": "player",
+   "patterns": [
+    [
+     "Players have # reduced Maximum total Life, Mana and Energy Shield Recovery per second from Leech"
+    ]
+   ]
+  },
+  {
+   "id": "m091",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains a buried Pandemonium Sentinel"
+    ]
+   ]
+  },
+  {
+   "id": "m092",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains a buried Apex Sentinel"
+    ]
+   ]
+  },
+  {
+   "id": "m093",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains a buried Stalker Sentinel"
+    ]
+   ]
+  },
+  {
+   "id": "m094",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains a Mirage"
+    ]
+   ]
+  },
+  {
+   "id": "m095",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains the Viridian Wildwood"
+    ]
+   ]
+  },
+  {
+   "id": "m096",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains an Evocator of Beidat"
+    ]
+   ]
+  },
+  {
+   "id": "m097",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains an Evocator of K'Tash"
+    ]
+   ]
+  },
+  {
+   "id": "m098",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains an Evocator of Ghorr"
+    ]
+   ]
+  },
+  {
+   "id": "m099",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains a Mirror of Delirium"
+    ]
+   ]
+  },
+  {
+   "id": "m153",
+   "type": "monsters",
+   "patterns": [
+    [
+     "Rare monsters in area Temporarily Revive on death"
+    ]
+   ]
+  },
+  {
+   "id": "m154",
+   "type": "player",
+   "patterns": [
+    [
+     "Players have # less effect of Flasks applied to them"
+    ]
+   ]
+  },
+  {
+   "id": "m155",
+   "type": "player",
+   "patterns": [
+    [
+     "Auras from Player Skills which affect Allies also affect Enemies"
+    ]
+   ]
+  },
+  {
+   "id": "m156",
+   "type": "area",
+   "patterns": [
+    [
+     "Area contains patches of moving Marked Ground, inflicting random Marks"
+    ]
+   ]
+  },
+  {
+   "id": "m157",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains labyrinth hazards"
+    ]
+   ]
+  },
+  {
+   "id": "m158",
+   "type": "player",
+   "patterns": [
+    [
+     "players are cursed with vulnerability",
+     "players are cursed with temporal chains",
+     "players are cursed with elemental weakness"
+    ]
+   ]
+  },
+  {
+   "id": "m159",
+   "type": "monsters",
+   "patterns": [
+    [
+     "increased number of rare monsters",
+     "rare monsters each have # additional modifier"
+    ]
+   ]
+  },
+  {
+   "id": "m160",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains drowning orbs"
+    ]
+   ]
+  },
+  {
+   "id": "m161",
+   "type": "player",
+   "patterns": [
+    [
+     "the maven interferes with players"
+    ]
+   ]
+  },
+  {
+   "id": "m162",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains runes of the searing exarch"
+    ]
+   ]
+  },
+  {
+   "id": "m163",
+   "type": "monsters",
+   "patterns": [
+    [
+     "debuffs on monsters expire # faster"
+    ]
+   ]
+  },
+  {
+   "id": "m164",
+   "type": "bosses",
+   "patterns": [
+    [
+     "map boss is accompanied by a synthesis boss"
+    ]
+   ]
+  },
+  {
+   "id": "m165",
+   "type": "player",
+   "patterns": [
+    [
+     "players' minions have # less attack speed",
+     "players' minions have # less cast speed",
+     "players' minions have # less movement speed"
+    ]
+   ]
+  },
+  {
+   "id": "m166",
+   "type": "player",
+   "patterns": [
+    [
+     "players in area take # increased damage per nearby ally"
+    ]
+   ]
+  },
+  {
+   "id": "m167",
+   "type": "monsters",
+   "patterns": [
+    [
+     "rare and unique monsters spawn a tormented spirit on reaching low life"
+    ]
+   ]
+  },
+  {
+   "id": "m168",
+   "type": "player",
+   "patterns": [
+    [
+     "# of damage players' totems take from hits is taken from their summoner's life instead"
+    ]
+   ]
+  },
+  {
+   "id": "m169",
+   "type": "area",
+   "patterns": [
+    [
+     "area has patches of awakeners' desolation"
+    ]
+   ]
+  },
+  {
+   "id": "m170",
+   "type": "player",
+   "patterns": [
+    [
+     "player skills which throw mines throw # fewer mine",
+     "player skills which throw traps throw # fewer trap"
+    ]
+   ]
+  },
+  {
+   "id": "m171",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains unstable tentacle fiends"
+    ]
+   ]
+  },
+  {
+   "id": "m172",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # to maximum number of summoned totems"
+    ]
+   ]
+  },
+  {
+   "id": "m173",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # reduced action speed for each time they've used a skill recently"
+    ]
+   ]
+  },
+  {
+   "id": "m174",
+   "type": "monsters",
+   "patterns": [
+    [
+     "rare monsters in area are shaper-touched"
+    ]
+   ]
+  },
+  {
+   "id": "m175",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monster damage penetrates # elemental resistances"
+    ]
+   ]
+  },
+  {
+   "id": "m176",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters' attacks impale on hit",
+     "when a fifth impale is inflicted on a player, impales are removed to reflect thier physical damage multiplied by their remaining hits to that player and their allies within # metres"
+    ],
+    [
+     "monsters' attacks impale on hit",
+     "when a fifth impale is inflicted on a player, impales are removed to reflect their physical damage multiplied by their remaining hits to that player and their allies within # metres"
+    ]
+   ]
+  },
+  {
+   "id": "m177",
+   "type": "monsters",
+   "patterns": [
+    [
+     "rare and unique monsters remove # of life, mana and energy shield from players or their minions on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m178",
+   "type": "player",
+   "patterns": [
+    [
+     "players are marked for death for # seconds",
+     "after killing a rare or unique monster"
+    ]
+   ]
+  },
+  {
+   "id": "m179",
+   "type": "monsters",
+   "patterns": [
+    [
+     "all monster damage can ignite, freeze and shock",
+     "monsters ignite, freeze and shock on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m180",
+   "type": "player",
+   "patterns": [
+    [
+     "players cannot block",
+     "players cannot suppress spell damage"
+    ]
+   ]
+  },
+  {
+   "id": "m181",
+   "type": "player",
+   "patterns": [
+    [
+     "players cannot recharge energy shield",
+     "players cannot regenerate life, mana or energy shield"
+    ]
+   ]
+  },
+  {
+   "id": "m182",
+   "type": "player",
+   "patterns": [
+    [
+     "players have # less defences"
+    ]
+   ]
+  },
+  {
+   "id": "m183",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# reduced effect of curses on monsters"
+    ]
+   ]
+  },
+  {
+   "id": "m184",
+   "type": "player",
+   "patterns": [
+    [
+     "players are targeted by a meteor when they use a flask"
+    ]
+   ]
+  },
+  {
+   "id": "m185",
+   "type": "player",
+   "patterns": [
+    [
+     "players are assaulted by bloodstained sawblades"
+    ]
+   ]
+  },
+  {
+   "id": "m186",
+   "type": "player",
+   "patterns": [
+    [
+     "players cannot gain endurance charges",
+     "players cannot gain frenzy charges",
+     "players cannot gain power charges"
+    ]
+   ]
+  },
+  {
+   "id": "m187",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains # additional clusters of highly volatile barrels"
+    ]
+   ]
+  },
+  {
+   "id": "m188",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters gain # of their physical damage as extra damage of a random element"
+    ]
+   ]
+  },
+  {
+   "id": "m189",
+   "type": "area",
+   "patterns": [
+    [
+     "area contains petrification statues"
+    ]
+   ]
+  },
+  {
+   "id": "m190",
+   "type": "monsters",
+   "patterns": [
+    [
+     "rare monsters have volatile cores"
+    ]
+   ]
+  },
+  {
+   "id": "m191",
+   "type": "monsters",
+   "patterns": [
+    [
+     "unique monsters have a random shrine buff"
+    ]
+   ]
+  },
+  {
+   "id": "m192",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters inflict # grasping vines on hit"
+    ],
+    [
+     "monsters inflict # grasping vine on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m193",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to block attack damage"
+    ]
+   ]
+  },
+  {
+   "id": "m194",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters poison on hit",
+     "all damage from monsters' hits can poison",
+     "monsters have # increased poison duration"
+    ]
+   ]
+  },
+  {
+   "id": "m195",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # to maximum endurance charges",
+     "monsters gain an endurance charge when hit"
+    ],
+    [
+     "monsters have # to maximum endurance charges",
+     "monsters gain an endurance charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m196",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # to maximum frenzy charges",
+     "monsters gain a frenzy charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m197",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # to maximum power charges",
+     "monsters gain a power charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m198",
+   "type": "player",
+   "patterns": [
+    [
+     "players and their minions deal no damage for # out of every # seconds"
+    ]
+   ]
+  },
+  {
+   "id": "m199",
+   "type": "monsters",
+   "patterns": [
+    [
+     "all magic and normal monsters in area are in a union of souls"
+    ]
+   ]
+  },
+  {
+   "id": "m200",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters' skills chain # additional times",
+     "monsters' projectiles can chain when colliding with terrain"
+    ]
+   ]
+  },
+  {
+   "id": "m201",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to gain a frenzy charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m202",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to gain an endurance charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m203",
+   "type": "monsters",
+   "patterns": [
+    [
+     "monsters have # chance to gain a power charge on hit"
+    ]
+   ]
+  },
+  {
+   "id": "m401",
+   "type": "monsters",
+   "patterns": [
+    [
+     "# Monster Elemental Resistances"
+    ]
+   ]
+  }
+ ]
+}
