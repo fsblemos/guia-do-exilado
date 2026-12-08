@@ -306,7 +306,10 @@ local function encode_trade_url(league, query_table)
 	end):gsub(" ", "+")
 	local json_str = dkjson.encode(query_table)
 	if tradeHelpers and type(tradeHelpers.B64GzipEncode) == "function" then
-		local encoded_q = tradeHelpers.B64GzipEncode(json_str)
+		-- The PoE1 site's compressed path state is the inner query only (as PoB1's TradeQuery and
+		-- CompareBuySimilar build it); the whole { query, sort } body gives "search is no longer valid".
+		local state = type(query_table) == "table" and type(query_table.query) == "table" and query_table.query or query_table
+		local encoded_q = tradeHelpers.B64GzipEncode(dkjson.encode(state))
 		if encoded_q then
 			return "https://www.pathofexile.com/trade/search/" .. encoded_league .. "/" .. encoded_q
 		end
@@ -1378,7 +1381,7 @@ local function build_item_card(parsed_item, api_item)
 end
 
 local function build_exact_search_url(entry, parsed_item, last_query, league)
-	-- The site's ?q= wants the whole search body ({ query = ..., sort = ... }), like PoB's own "Search" button.
+	-- Built as the whole search body ({ query = ..., sort = ... }); encode_trade_url keeps only what the URL form needs.
 	local body = nil
 	if type(last_query) == "table" then
 		body = copyTable(last_query, true)

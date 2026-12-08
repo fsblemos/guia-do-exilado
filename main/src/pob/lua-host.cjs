@@ -126,6 +126,7 @@ class LuaHost {
       lua_setfield: lua.func('void __cdecl lua_setfield(void* L, int idx, const char* k)'),
       lua_getfield: lua.func('void __cdecl lua_getfield(void* L, int idx, const char* k)'),
       lua_gettop: lua.func('int __cdecl lua_gettop(void* L)'),
+      lua_toboolean: lua.func('int __cdecl lua_toboolean(void* L, int idx)'),
       lua_settop: lua.func('void __cdecl lua_settop(void* L, int idx)'),
       lua_close: lua.func('void __cdecl lua_close(void* L)'),
     };
@@ -219,7 +220,9 @@ class LuaHost {
           this.api.lua_pushstring(L, 'Deflate argument must be a string');
           return 2;
         }
-        const compressed = zlib.deflateSync(raw);
+        // SimpleGraphic's Deflate(data, gzip): PoB1 asks for gzip (true) in trade URLs, the site rejects zlib there.
+        const gzip = argc >= 2 && this.api.lua_toboolean(L, 2) !== 0;
+        const compressed = gzip ? zlib.gzipSync(raw) : zlib.deflateSync(raw);
         this._pushLuaBuffer(compressed);
         return 1;
       } catch (err) {
@@ -245,7 +248,7 @@ class LuaHost {
         }
         let out;
         try {
-          out = zlib.inflateSync(raw);
+          out = zlib.unzipSync(raw); // zlib or gzip
         } catch {
           out = zlib.inflateRawSync(raw);
         }
